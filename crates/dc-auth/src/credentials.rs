@@ -15,7 +15,7 @@ use std::time::Duration;
 use zeroize::Zeroize;
 
 /// The service name every entry lives under.
-pub const SERVICE: &str = "gravecord";
+pub const SERVICE: &str = "phonyx";
 /// The environment variable naming a separate profile: its own credential service and its own data folder, so a
 /// second copy of the app keeps its login apart from the installed one's.
 pub const PROFILE_VAR: &str = "GRAVECORD_PROFILE";
@@ -41,7 +41,7 @@ fn valid_profile(name: &str) -> bool {
             .all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
 }
 
-/// The service name of a profile's entries: `gravecord-<profile>`, or [`SERVICE`] without one.
+/// The service name of a profile's entries: `phonyx-<profile>`, or [`SERVICE`] without one.
 pub fn service_for(profile: Option<&str>) -> String {
     match profile {
         Some(profile) => format!("{SERVICE}-{profile}"),
@@ -278,8 +278,8 @@ mod tests {
 
     #[test]
     fn a_profile_has_its_own_service() {
-        assert_eq!(service_for(None), "gravecord");
-        assert_eq!(service_for(Some("qr-test")), "gravecord-qr-test");
+        assert_eq!(service_for(None), "phonyx");
+        assert_eq!(service_for(Some("qr-test")), "phonyx-qr-test");
         assert!(valid_profile("qr-test_2"));
         assert!(!valid_profile(""));
         assert!(!valid_profile("plugins"));
