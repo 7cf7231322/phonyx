@@ -8,6 +8,9 @@ use serde_json::{Value, json};
 use std::sync::Mutex;
 
 const ID: &str = "AutoUnmute";
+/// The most lifts asked for in one run of the app.
+const LIMIT: u8 = 5;
+static LIFTS: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
 
 /// The last lift asked for, so a repeated voice state does not ask again.
 static ASKED: Mutex<Option<(Id, Fix)>> = Mutex::new(None);
@@ -61,6 +64,10 @@ impl Root {
             return;
         }
         *asked = Some((guild, fix));
+        if LIFTS.fetch_add(1, std::sync::atomic::Ordering::Relaxed) >= LIMIT {
+            LIFTS.store(LIMIT, std::sync::atomic::Ordering::Relaxed);
+            return;
+        }
         crate::plugins::note(ID);
         if fix.unmute {
             let _ = self.requests.send(member_patch(guild, me, "mute", json!(false)));

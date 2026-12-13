@@ -37,7 +37,7 @@ impl Root {
         let (Target::Channel(channel) | Target::Dm(channel)) = target else {
             return;
         };
-        let files: Vec<(String, String)> = self
+        let mut files: Vec<(String, String)> = self
             .stores
             .messages
             .get(&channel)
@@ -47,8 +47,9 @@ impl Root {
             // Pictures, videos and sounds only: nothing that Windows could run.
             .filter(|file| is_media(&file.filename))
             .map(|file| (file.filename.clone(), file.url.clone()))
-            .take(LIMIT)
             .collect();
+        // Messages are oldest first: keep the newest files.
+        files.drain(..files.len().saturating_sub(LIMIT));
         if files.is_empty() {
             self.put_app_toast(
                 "Aucun média dans les messages chargés de ce salon.".to_owned(),

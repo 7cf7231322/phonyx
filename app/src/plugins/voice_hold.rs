@@ -13,23 +13,29 @@ pub(crate) enum Next {
     Release,
 }
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Debug)]
 pub(crate) struct Hold {
     pub guild: u64,
     pub channel: u64,
     rejoins: u8,
+    /// The connection that was in the held channel.
+    session: Option<String>,
 }
 
 impl Hold {
     pub(crate) fn new(guild: u64, channel: u64) -> Self {
-        Self { guild, channel, rejoins: 0 }
+        Self { guild, channel, rejoins: 0, session: None }
     }
 
     /// Your voice state now says `now`. `was_here` is whether this window was still in the held channel: leaving or
     /// moving by your own hand changes that before the server says so.
-    pub(crate) fn observe(&mut self, was_here: bool, now: Option<u64>) -> Next {
+    pub(crate) fn observe(&mut self, was_here: bool, now: Option<u64>, session: &str) -> Next {
         if now == Some(self.channel) {
+            self.session = Some(session.to_owned());
             return Next::Nothing;
+        }
+        if self.session.as_deref().is_some_and(|ours| ours != session) {
+            return Next::Release;
         }
         if !was_here || self.rejoins >= LIMIT {
             return Next::Release;
@@ -46,23 +52,30 @@ mod tests {
     #[test]
     fn comes_back_when_moved_or_disconnected() {
         let mut hold = Hold::new(1, 10);
-        assert_eq!(hold.observe(true, Some(10)), Next::Nothing);
-        assert_eq!(hold.observe(true, Some(11)), Next::Rejoin);
-        assert_eq!(hold.observe(true, None), Next::Rejoin);
+        assert_eq!(hold.observe(true, Some(10), "pc"), Next::Nothing);
+        assert_eq!(hold.observe(true, Some(11), "pc"), Next::Rejoin);
+        assert_eq!(hold.observe(true, None, "pc"), Next::Rejoin);
     }
 
     #[test]
     fn lets_go_when_you_leave_yourself() {
-        assert_eq!(Hold::new(1, 10).observe(false, None), Next::Release);
-        assert_eq!(Hold::new(1, 10).observe(false, Some(11)), Next::Release);
+        assert_eq!(Hold::new(1, 10).observe(false, None, "pc"), Next::Release);
+        assert_eq!(Hold::new(1, 10).observe(false, Some(11), "pc"), Next::Release);
+    }
+
+    #[test]
+    fn lets_go_when_another_device_takes_the_call() {
+        let mut hold = Hold::new(1, 10);
+        assert_eq!(hold.observe(true, Some(10), "pc"), Next::Nothing);
+        assert_eq!(hold.observe(true, Some(11), "phone"), Next::Release);
     }
 
     #[test]
     fn gives_up_after_a_few_rounds() {
         let mut hold = Hold::new(1, 10);
         for _ in 0..LIMIT {
-            assert_eq!(hold.observe(true, None), Next::Rejoin);
+            assert_eq!(hold.observe(true, None, "pc"), Next::Rejoin);
         }
-        assert_eq!(hold.observe(true, None), Next::Release);
+        assert_eq!(hold.observe(true, None, "pc"), Next::Release);
     }
 }

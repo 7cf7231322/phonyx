@@ -65,7 +65,7 @@ impl Root {
 
     /// Before a `VOICE_STATE_UPDATE` is applied: whether this window is still in the held channel.
     pub(in crate::ui) fn anti_move_was_here(&self) -> bool {
-        held().is_some_and(|hold| {
+        held().as_ref().is_some_and(|hold| {
             self.call
                 .as_ref()
                 .is_some_and(|call| call.channel == hold.channel)
@@ -97,7 +97,8 @@ impl Root {
             return;
         }
         let (guild, channel) = (hold.guild, hold.channel);
-        match hold.observe(was_here, id("channel_id")) {
+        let session = data["session_id"].as_str().unwrap_or("");
+        match hold.observe(was_here, id("channel_id"), session) {
             Next::Nothing => {}
             Next::Release => *slot = None,
             Next::Rejoin => {

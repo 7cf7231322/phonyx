@@ -57,6 +57,7 @@ impl std::fmt::Display for ImportError {
 /// Our own export of the plugin state.
 pub(crate) fn export(state: &State) -> Value {
     let mut value = state.to_value();
+    strip_credentials(&mut value);
     if let Some(object) = value.as_object_mut() {
         object.insert("format".to_owned(), json!(FORMAT));
         object.insert("version".to_owned(), json!(VERSION));
@@ -167,6 +168,18 @@ fn credential_name(key: &str) -> bool {
     ["token", "password", "secret", "apikey", "api_key", "cookie"]
         .iter()
         .any(|word| key.contains(word))
+}
+
+/// Removes every setting that holds a credential, at any depth: a backup is a file people share.
+fn strip_credentials(value: &mut Value) {
+    match value {
+        Value::Object(object) => {
+            object.retain(|key, _| !credential_name(key));
+            object.values_mut().for_each(strip_credentials);
+        }
+        Value::Array(items) => items.iter_mut().for_each(strip_credentials),
+        _ => {}
+    }
 }
 
 fn apply(
