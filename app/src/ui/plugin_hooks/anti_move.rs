@@ -2,10 +2,15 @@
 
 use super::super::Root;
 use super::super::context_menu::{Act, Entry, Row, Target};
+use super::super::tooltip::{Side, Tip};
+use super::super::{color, icon};
 use crate::plugins;
-use crate::plugins::voice_hold::{Hold, Next};
+use crate::plugins::voice_hold::{Click, Hold, Next, click};
 use dc_state::{Id, permissions};
-use gpui::Context;
+use gpui::{
+    AnyElement, Context, InteractiveElement, IntoElement, ParentElement,
+    StatefulInteractiveElement, Styled, div, px,
+};
 use serde_json::Value;
 use std::sync::{Mutex, MutexGuard};
 
@@ -39,9 +44,10 @@ impl Root {
             return items;
         }
         let holding = held().is_some();
-        let offered = self.call.as_ref().is_some_and(|call| {
-            call.guild != 0 && self.may_move_here(call.guild, call.channel)
-        });
+        let offered = self
+            .call
+            .as_ref()
+            .is_some_and(|call| call.guild != 0 && self.may_move_here(call.guild, call.channel));
         if holding || offered {
             items.push(Entry::Row(
                 Row::new(Act::PluginAntiMove, "Rester dans ce salon vocal").check(holding),
@@ -50,15 +56,68 @@ impl Root {
         items
     }
 
+    /// The user panel button, as in the original: green while it holds you.
+    pub(in crate::ui) fn anti_move_button(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !on() {
+            return None;
+        }
+        let holding = held().is_some();
+        let tint = if holding {
+            "--status-positive"
+        } else {
+            "--interactive-text-default"
+        };
+        let button = div()
+            .id("anti-move")
+            .size(px(32.))
+            .rounded(px(8.))
+            .flex()
+            .items_center()
+            .justify_center()
+            .cursor_pointer()
+            .hover(|style| style.bg(color("--control-secondary-background-hover")))
+            .child(icon("deny_circle", 20., tint))
+            .on_click(cx.listener(|this, _, _, cx| this.toggle_anti_move(cx)));
+        let tip = if holding {
+            "Désactiver AntiMove&Deco"
+        } else {
+            "Activer AntiMove&Deco"
+        };
+        Some(
+            div()
+                .id("anti-move-wrap")
+                .ml(px(8.))
+                .flex_none()
+                .child(self.with_tip("anti-move", Tip::text(tip, Side::Top), button, cx))
+                .into_any_element(),
+        )
+    }
+
     pub(in crate::ui) fn toggle_anti_move(&mut self, cx: &mut Context<Self>) {
-        let mut hold = held();
-        if hold.take().is_none() {
-            *hold = self
-                .call
-                .as_ref()
-                .filter(|call| call.guild != 0)
-                .map(|call| Hold::new(call.guild, call.channel));
-            plugins::note(ID);
+        let call = self
+            .call
+            .as_ref()
+            .filter(|call| call.guild != 0)
+            .map(|call| (call.guild, call.channel));
+        let may_move = call.is_some_and(|(guild, channel)| self.may_move_here(guild, channel));
+        let holding = held().is_some();
+        let refusal = match click(holding, call.is_some(), may_move) {
+            Click::Release => {
+                held().take();
+                None
+            }
+            Click::Hold => {
+                *held() = call.map(|(guild, channel)| Hold::new(guild, channel));
+                plugins::note(ID);
+                None
+            }
+            Click::NotInVoice => Some("Rejoins d'abord un salon vocal d'un serveur."),
+            Click::NotAllowed => {
+                Some("AntiMoveDeco : ici, il te faut la permission « Déplacer des membres ».")
+            }
+        };
+        if let Some(why) = refusal {
+            self.put_app_toast(why.to_owned(), false, cx);
         }
         cx.notify();
     }

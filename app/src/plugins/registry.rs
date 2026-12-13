@@ -1491,7 +1491,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "AiSummarizer",
         name: "AiSummarizer",
-        description: "Summarize a channel with AI. Its messages are sent to Groq.",
+        description: "Résume un salon avec une IA : ses messages sont envoyés à Groq. Mets ta clé Groq dans les réglages du plugin, puis clic droit sur le salon, « Résumer avec l'IA ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/aiSummarizer/index.tsx",
         authors: &["Nightcord contributors"],
@@ -1756,7 +1756,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "AntiMoveDeco",
         name: "AntiMoveDeco",
-        description: "Stays in your voice channel, where you may move members yourself.",
+        description: "Un bouton à côté du micro qui te garde dans ton salon vocal si l'on te déplace ou te déconnecte. Il ne s'active que là où tu as la permission « Déplacer des membres ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/antiMoveDeco/index.tsx",
         authors: &["Nightcord contributors"],
@@ -2571,6 +2571,16 @@ pub(crate) const DEFS: &[Def] = &[
                 },
             },
         ],
+    },
+    Def {
+        id: "BoostCounts",
+        name: "BoostCounts",
+        description: "Les boosts d'un serveur. Clic droit sur le serveur, « Boosts : … ».",
+        origin: Origin::Illegalcord,
+        source: "src/illegalcordplugins/boostCounts",
+        authors: &["Illegalcord contributors"],
+        default_on: false,
+        settings: &[],
     },
     Def {
         id: "BypassPinPrompt",
@@ -3467,7 +3477,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "ChannelWallpaper",
         name: "ChannelWallpaper",
-        description: "Your own picture behind the messages of a channel.",
+        description: "Ton image derrière les messages d'un salon. Clic droit sur le salon ou la conversation, « Choisir un fond d'écran ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/channelWallpaper/index.tsx",
         authors: &["Nightcord contributors"],
@@ -3498,6 +3508,16 @@ pub(crate) const DEFS: &[Def] = &[
             description: "Enable yellow/red colouring as you get closer to the character limit",
             kind: Kind::Switch { default: true },
         }],
+    },
+    Def {
+        id: "ClanSwitcher",
+        name: "ClanSwitcher",
+        description: "Porte le tag d'un serveur. Clic droit sur le serveur, « Porter le tag de ce serveur ».",
+        origin: Origin::Illegalcord,
+        source: "src/illegalcordplugins/clanSwitcher",
+        authors: &["Illegalcord contributors"],
+        default_on: false,
+        settings: &[],
     },
     Def {
         id: "CleanChannelName",
@@ -3849,7 +3869,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "CopyProfileId",
         name: "CopyProfileId",
-        description: "Adds Copy User ID to a person's menu.",
+        description: "Copie l'identifiant d'une personne. Clic droit sur la personne, « Copy User ID ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/copyProfileId/index.tsx",
         authors: &["Nightcord contributors"],
@@ -5017,7 +5037,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "EventLogs",
         name: "EventLogs",
-        description: "A journal of deletions, edits, mentions, voice and friends, kept on this PC.",
+        description: "Journal des suppressions, modifications, mentions, vocal et amis, gardé sur ce PC. Pour le lire : clic droit sur ton panneau en bas à gauche, « Journal des événements ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/eventLogs/index.tsx",
         authors: &["Nightcord contributors"],
@@ -5066,7 +5086,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "ExportDM",
         name: "ExportDM",
-        description: "Saves a whole private conversation to a text file in Downloads.",
+        description: "Enregistre une conversation privée dans un fichier texte, dans Téléchargements. Clic droit sur la conversation, « Exporter la conversation ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/exportDM/index.tsx",
         authors: &["Nightcord contributors"],
@@ -5874,7 +5894,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "FriendsSince",
         name: "FriendsSince",
-        description: "Shows since when you are friends, in a friend's menu.",
+        description: "Depuis quand vous êtes amis. Clic droit sur un ami, « Amis depuis : … ».",
         origin: Origin::Vencord,
         source: "src/plugins/friendsSince/index.tsx",
         authors: &["Vencord contributors"],
@@ -6560,7 +6580,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "HypeSquadChanger",
         name: "HypeSquadChanger",
-        description: "Change your HypeSquad house from your account panel.",
+        description: "Change ta maison HypeSquad. Clic droit sur ton panneau en bas à gauche, puis choisis « HypeSquad : … ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/hypeSquadChanger/index.tsx",
         authors: &["Nightcord contributors"],
@@ -7161,7 +7181,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "LiveWallpaper",
         name: "LiveWallpaper",
-        description: "One picture behind the messages of every channel.",
+        description: "Une seule image derrière les messages de tous les salons. Clic droit sur un salon ou une conversation, « Fond d'écran pour tous les salons ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/liveWallpaper/index.tsx",
         authors: &["Nightcord contributors"],
@@ -9953,7 +9973,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "QuickMessages",
         name: "QuickMessages",
-        description: "Preset messages, one click from the message box.",
+        description: "Des messages préparés à l'avance. Écris-les dans les réglages du plugin, puis bouton éclair « Messages rapides » dans la barre de message.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/quickMessages/index.tsx",
         authors: &["Nightcord contributors"],
@@ -11230,7 +11250,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "SaveVideos",
         name: "SaveVideos",
-        description: "Downloads the files of a channel's loaded messages.",
+        description: "Télécharge les médias des messages chargés d'un salon. Clic droit sur le salon ou la conversation, « Télécharger les médias chargés ».",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/SaveVideos/index.tsx",
         authors: &["Nightcord contributors"],
@@ -11370,7 +11390,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "SelfDestruct",
         name: "SelfDestruct",
-        description: "Deletes the messages you send while armed, after a delay.",
+        description: "Supprime après un délai les messages que tu envoies quand il est armé. Arme-le avec le bouton « Autodestruction » dans la barre de message.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/selfDestruct/index.tsx",
         authors: &["Nightcord contributors"],
@@ -12925,7 +12945,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "StreamProof",
         name: "StreamProof",
-        description: "Covers messages until clicked, so a screen share does not show them.",
+        description: "Masque les messages jusqu'au clic, pour qu'un partage d'écran ne les montre pas. Bouton œil « StreamProof » dans la barre de message.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/streamProof/index.tsx",
         authors: &["Nightcord contributors"],
@@ -13445,6 +13465,16 @@ pub(crate) const DEFS: &[Def] = &[
                 kind: Kind::Switch { default: true },
             },
         ],
+    },
+    Def {
+        id: "TypingFriends",
+        name: "TypingFriends",
+        description: "Signale quand un ami se met à t'écrire dans une conversation privée que tu ne regardes pas.",
+        origin: Origin::Illegalcord,
+        source: "src/illegalcordplugins/typingFriends",
+        authors: &["Illegalcord contributors"],
+        default_on: false,
+        settings: &[],
     },
     Def {
         id: "TypingIndicator",
@@ -14312,7 +14342,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "VoiceDictation",
         name: "VoiceDictation",
-        description: "Dictate a message. Your voice is sent to Groq to be written down.",
+        description: "Dicte un message : ta voix est envoyée à Groq. Mets ta clé Groq dans les réglages du plugin, puis bouton micro « Dictée vocale » dans la barre de message.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/voiceDictation/index.tsx",
         authors: &["Nightcord contributors"],
@@ -14560,7 +14590,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "VoiceServerInfo",
         name: "VoiceServerInfo",
-        description: "Shows the voice server of your call in your account menu.",
+        description: "Le serveur vocal de ton appel. En vocal : clic droit sur ton panneau en bas à gauche, « Serveur vocal : … ».",
         origin: Origin::Illegalcord,
         source: "src/illegalcordplugins/voiceServerInfo/index.tsx",
         authors: &["Illegalcord contributors"],

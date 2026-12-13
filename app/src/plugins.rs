@@ -60,6 +60,7 @@ pub(crate) mod nickname_keeper;
 pub(crate) mod scam_links;
 pub(crate) mod share_watch;
 pub(crate) mod status_cycle;
+pub(crate) mod typing_notice;
 pub(crate) mod voice_hold;
 pub(crate) mod smooth_type;
 pub(crate) mod stream_proof;

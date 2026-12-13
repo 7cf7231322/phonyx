@@ -3657,6 +3657,9 @@ impl Root {
                 if name == "READY" {
                     self.status_cycler_start(cx);
                 }
+                if name == "TYPING_START" {
+                    self.typing_friends_start(&data, cx);
+                }
                 if let Some(before) = nick_before {
                     self.anti_nickname_update(&data, before);
                 }
@@ -4072,6 +4075,7 @@ impl Root {
                     || self.summary_fetched(&key, &body, cx)
                     || self.save_media_fetched(&key, &body, cx)
                     || self.hypesquad_fetched(&key, &body, cx)
+                    || self.clan_fetched(&key, &body, cx)
                     || self.self_destruct_fetched(&key, &body, cx)
                     || self.sekai_stickers_fetched(&key, &body, cx)
                     || self.song_spotlight_fetched(&key, &body, cx)
@@ -11566,8 +11570,10 @@ impl Root {
         // Not in the pinned client: GameActivityToggle's and RandomVoice's buttons before the microphone.
         let game_toggle = self.game_activity_toggle(cx);
         let random_voice_btn = self.random_voice_button(cx);
+        let anti_move_btn = self.anti_move_button(cx);
         let extra = if game_toggle.is_some() { 40. } else { 0. }
-            + if random_voice_btn.is_some() { 40. } else { 0. };
+            + if random_voice_btn.is_some() { 40. } else { 0. }
+            + if anti_move_btn.is_some() { 40. } else { 0. };
         let account_hovered =
             self.account_panel_hovered || motion::hovered(motion::key("panel-who-roll"));
         let account_hover_bg = if has_panel_nameplate {
@@ -11800,6 +11806,7 @@ impl Root {
             .children(random_voice_btn)
             .children(self.mic_loopback_panel_button(cx))
             .children(game_toggle)
+            .children(anti_move_btn)
             .child(
                 div()
                     .id("mic-pair")
@@ -15880,6 +15887,7 @@ impl Root {
                         let preview = self
                             .reply_preview(id, &target, mention, compact, stamp)
                             .into_any_element();
+                        let preview = self.stream_proof_cover(target.id, preview, cx);
                         let reply_id = message.id;
                         let reply_tip = self.reply_tooltip_for_message(&target);
                         let reply_jump = div()

@@ -21,6 +21,8 @@ mod status_cycler;
 mod voice_info;
 mod anti_move;
 mod events_journal;
+mod server_extras;
+mod typing_friends;
 mod alt_krisp_switch;
 pub(in crate::ui) use alt_krisp_switch::noise_popout_off;
 pub(in crate::ui) mod always_animate;
