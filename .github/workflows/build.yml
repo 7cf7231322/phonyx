@@ -24,6 +24,17 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Fetch pinned Zed into vendor/zed and apply patches/gpui.patch
+        shell: pwsh
+        env:
+          # The commit vendor/zed is pinned at in the maintainer's local checkout.
+          ZED_COMMIT: b5cd310
+        run: |
+          git clone --filter=blob:none https://github.com/zed-industries/zed.git vendor/zed
+          git -C vendor/zed checkout $env:ZED_COMMIT
+          git -C vendor/zed apply --3way ../../patches/gpui.patch
+          Get-ChildItem vendor/zed/crates/gpui/Cargo.toml | Select-Object FullName,Length
+
       - name: Install NASM
         shell: pwsh
         run: |
