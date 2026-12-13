@@ -5,7 +5,9 @@
 
 use super::client_theme::solid;
 use super::{ButtonKind, button, color, divider, mask_icon, render};
-use crate::plugins::{self, Def, Kind, ListField, ListFieldKind, Origin, PluginTag, Report};
+use crate::plugins::{
+    self, Def, Kind, ListField, ListFieldKind, Origin, PluginTag, Report, category,
+};
 use crate::ui::{Root, motion, scrollbar};
 use gpui::{
     AnyElement, Context, FontWeight, ListAlignment, ListOffset, ListState, ScrollHandle,
@@ -40,6 +42,8 @@ enum StatusFilter {
     New,
     Vencord,
     Equicord,
+    Nightcord,
+    Illegalcord,
 }
 
 impl StatusFilter {
@@ -51,6 +55,8 @@ impl StatusFilter {
         Self::New,
         Self::Vencord,
         Self::Equicord,
+        Self::Nightcord,
+        Self::Illegalcord,
     ];
 
     fn label(self) -> &'static str {
@@ -62,6 +68,8 @@ impl StatusFilter {
             Self::New => "Show New",
             Self::Vencord => "Show Vencord",
             Self::Equicord => "Show Equicord",
+            Self::Nightcord => "Show Nightcord",
+            Self::Illegalcord => "Show Illegalcord",
         }
     }
 }
@@ -148,6 +156,9 @@ fn plugin_item_heights(
     }
     for (idx, def) in shown.iter().enumerate() {
         let mut h = CARD_HEIGHT_HINT;
+        if idx == 0 || category_of(shown[idx - 1]) != category_of(def) {
+            h += 36.;
+        }
         if expanded.contains(def.id) {
             h += 24. + def.settings.len().max(1) as f32 * 76.;
         }
@@ -304,6 +315,8 @@ fn filter_plugins(
             StatusFilter::New => is_new(def.id),
             StatusFilter::Vencord => def.origin == Origin::Vencord,
             StatusFilter::Equicord => def.origin == Origin::Equicord,
+            StatusFilter::Nightcord => def.origin == Origin::Nightcord,
+            StatusFilter::Illegalcord => def.origin == Origin::Illegalcord,
         })
         .filter(|def| {
             selected_tags
@@ -312,8 +325,23 @@ fn filter_plugins(
         })
         .filter(|def| matches(def, query))
         .collect();
-    out.sort_by_key(|def| !state.favorite(def.id));
+    // Phonyx: favorites first, then by category; names keep their order inside each.
+    out.sort_by_cached_key(|def| (!state.favorite(def.id), category_of(def)));
     out
+}
+
+fn category_of(def: &Def) -> category::Category {
+    let tags: Vec<&str> = plugins::tags_for(def.id).iter().map(|tag| tag.label()).collect();
+    category::of(&tags)
+}
+
+/// The heading `def` is listed under.
+fn heading_of(def: &Def, state: &plugins::State) -> &'static str {
+    if state.favorite(def.id) {
+        "Favoris"
+    } else {
+        category_of(def).title()
+    }
 }
 
 /// The report of an import, in words.
@@ -973,9 +1001,31 @@ impl Root {
                     )
                 } else if let Some(&def) = this.settings_extra.mods.cached_shown.get(index - 1) {
                     let is_last = index == shown_len;
+                    let heading = heading_of(def, &state);
+                    // A heading stands above the first card of each category.
+                    let starts = index == 1
+                        || this
+                            .settings_extra
+                            .mods
+                            .cached_shown
+                            .get(index - 2)
+                            .copied()
+                            .is_some_and(|previous| heading_of(previous, &state) != heading);
                     centered(
                         div()
                             .pb(px(if is_last { 65. } else { 8. }))
+                            .when(starts, |item| {
+                                item.child(
+                                    div()
+                                        .pt(px(12.))
+                                        .pb(px(8.))
+                                        .text_size(px(12.))
+                                        .line_height(px(16.))
+                                        .font_weight(gpui::FontWeight(600.))
+                                        .text_color(color("--text-muted"))
+                                        .child(heading),
+                                )
+                            })
                             .child(this.plugin_card(def, &state, cx))
                             .into_any_element(),
                     )
@@ -1155,7 +1205,7 @@ impl Root {
             }
         };
         let est_h = match kind {
-            FilterDropdown::Status => (StatusFilter::ALL.len() as f32 * 38. + 10.).min(276.),
+            FilterDropdown::Status => (StatusFilter::ALL.len() as f32 * 38. + 10.).min(390.),
             FilterDropdown::Tags => 248.,
         };
         let below = self.viewport.1 - f32::from(anchor.bottom()) - 12.;

@@ -944,7 +944,7 @@ impl Root {
             .w_full()
             .pl(px(8.))
             .pr(px(4.))
-            .bg(color("--background-surface-high"))
+            .bg(super::settings::client_theme::solid("--background-surface-high"))
             .flex()
             .items_center()
             .cursor_pointer()

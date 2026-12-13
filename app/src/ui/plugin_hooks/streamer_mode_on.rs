@@ -17,6 +17,7 @@ pub(in crate::ui) fn is_enabled() -> bool {
 impl Root {
     /// Toggles `streaming_enable_streamer_mode` when your own Go Live stream starts or stops.
     pub(in crate::ui) fn streamer_mode_on_stream(&self, active: bool) {
+        super::stream_proof::on_stream(active);
         if !is_enabled() {
             return;
         }

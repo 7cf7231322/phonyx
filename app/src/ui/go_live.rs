@@ -2439,7 +2439,7 @@ impl Root {
         let apps = LISTING.with(|listing| listing.borrow().audio_apps.clone());
         let description = match selection.mode {
             screen::AudioMode::System => {
-                "Everything playing on your computer, except gravecord. Turn off the apps you want to leave out."
+                "Everything playing on your computer, except phonyx. Turn off the apps you want to leave out."
             }
             screen::AudioMode::Only => "Only the apps you turn on are heard.",
         };

@@ -51,6 +51,19 @@ pub(crate) mod zip;
 pub(crate) mod zip_preview;
 
 pub(crate) mod add_attachments;
+pub(crate) mod auto_unmute;
+pub(crate) mod category;
+pub(crate) mod conversation_export;
+pub(crate) mod event_log;
+pub(crate) mod no_caps;
+pub(crate) mod nickname_keeper;
+pub(crate) mod scam_links;
+pub(crate) mod share_watch;
+pub(crate) mod status_cycle;
+pub(crate) mod voice_hold;
+pub(crate) mod smooth_type;
+pub(crate) mod stream_proof;
+pub(crate) mod zero_width;
 pub(crate) mod animalese;
 pub(crate) mod at_someone;
 pub(crate) mod auto_zipper;
@@ -432,6 +445,10 @@ pub(crate) fn outgoing(content: &str) -> String {
     if !bypassed() && on("Unindent") {
         content = outgoing_text::unindent_message(&content);
     }
+    // Not a message InvisibleChat hid text in: its payload is made of these characters.
+    if !bypassed() && on("ZeroWidthSanitizer") && !invisible_chat::has_hidden_message(&content) {
+        content = zero_width::sanitize(&content);
+    }
     content
 }
 
@@ -439,6 +456,9 @@ pub(crate) fn outgoing(content: &str) -> String {
 /// (`onBeforeMessageSend` alone), in their order: TextReplace, SendTimestamps, WriteUpperCase, PolishWording, Signature.
 pub(crate) fn outgoing_send(content: &str, channel: Option<dc_state::Id>) -> String {
     let mut content = outgoing(content);
+    if !bypassed() && on("NoCaps") {
+        content = no_caps::calm(&content).into_owned();
+    }
     content = crate::ui::text_replace_send(&content, channel);
     if crate::ui::send_timestamps_on() {
         content = outgoing_text::send_timestamps(&content, chrono::Local::now());

@@ -383,7 +383,8 @@ pub fn stop_tester_file() {
 /// `logging.keep` storage key) is on.
 pub fn keep_log() -> bool {
     crate::updater::tester_build()
-        || crate::storage::get("logging.keep").is_some_and(|value| value.as_bool() == Some(true))
+        // Phonyx: on unless switched off, so a freeze or a crash leaves something to read.
+        || crate::storage::get("logging.keep").is_none_or(|value| value.as_bool() != Some(false))
 }
 
 /// The folder of the tester log, when it is on.

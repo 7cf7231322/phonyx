@@ -3089,6 +3089,7 @@ impl Root {
                     return;
                 }
                 // Not in the pinned client: the deleted row's ghost (`departure.rs`) holds the event while it runs.
+                self.event_log_observe(&name, &data);
                 if name == "MESSAGE_DELETE" && self.hold_message_delete(&data, cx) {
                     return;
                 }
@@ -3101,6 +3102,10 @@ impl Root {
                 {
                     return;
                 }
+                let nick_before = (name == "GUILD_MEMBER_UPDATE")
+                    .then(|| self.nickname_before(&data))
+                    .flatten();
+                let held_voice = name == "VOICE_STATE_UPDATE" && self.anti_move_was_here();
                 let voice_before = (name == "VOICE_STATE_UPDATE")
                     .then(|| (self.others_in_call(), self.streamers_in_call()));
                 // The person's channel before this state (`oldChannelId`), for `voice_blocked`.
@@ -3142,6 +3147,9 @@ impl Root {
                 // Capture before dispatch changes the message indices that the current rows refer to.
                 let message_anchor = rebuild_messages.then(|| self.scroll_anchor()).flatten();
                 let local_echo = name == "MESSAGE_CREATE" && self.send_echo(&data);
+        if local_echo {
+            self.self_destruct_sent(&data, cx);
+        }
                 let incoming_arrival = (name == "MESSAGE_CREATE" && !local_echo)
                     .then(|| self.incoming_arrival_before(&data))
                     .flatten();
@@ -3646,9 +3654,23 @@ impl Root {
                         self.request_message_images(&message);
                     }
                 }
+                if name == "READY" {
+                    self.status_cycler_start(cx);
+                }
+                if let Some(before) = nick_before {
+                    self.anti_nickname_update(&data, before);
+                }
+                if name == "MESSAGE_CREATE" {
+                    self.scam_links_message(&data, cx);
+                }
                 if matches!(name.as_str(), "VOICE_STATE_UPDATE" | "VOICE_SERVER_UPDATE") {
                     self.voice_after_dispatch(&name, cx);
                     self.sync_dm_call_idle_timer(cx);
+                    if name == "VOICE_STATE_UPDATE" {
+                        self.auto_unmute_voice_state(&data);
+                        self.share_alert_voice_state(&data, cx);
+                        self.anti_move_voice_state(&data, held_voice, cx);
+                    }
                     self.maybe_connect_voice();
                     if name == "VOICE_STATE_UPDATE" {
                         self.wait_for_slot_voice_updated(cx);
@@ -4044,6 +4066,13 @@ impl Root {
                     || self.music_controls_fetched(&key, &body, cx)
                     || self.sidebar_chat_dm_created(&key, &body, cx)
                     || self.login_with_qr_fetched(&key, &body, cx)
+                    || self.export_dm_fetched(&key, &body, cx)
+                    || self.scam_links_fetched(&key, &body)
+                    || self.voice_dictation_fetched(&key, &body, cx)
+                    || self.summary_fetched(&key, &body, cx)
+                    || self.save_media_fetched(&key, &body, cx)
+                    || self.hypesquad_fetched(&key, &body, cx)
+                    || self.self_destruct_fetched(&key, &body, cx)
                     || self.sekai_stickers_fetched(&key, &body, cx)
                     || self.song_spotlight_fetched(&key, &body, cx)
                     || self.remix_fetched(&key, &body, cx)
@@ -15757,6 +15786,7 @@ impl Root {
                         .children(self.unit_converter_accessory(message, cx))
                         .into_any_element(),
                 };
+                let content = self.stream_proof_cover(id, content, cx);
                 let row = div().pr(px(16.));
                 if !*head && !compact {
                     // `.timestamp.alt` with `timestampVisibleOnHover` (stylesheet 738015): the short time in the
@@ -18004,6 +18034,10 @@ impl Root {
                                             .children(self.scheduled_messages_button(cx))
                                             .children(self.translate_composer_button(cx))
                                             .children(self.invisible_chat_composer_button(cx))
+                                            .children(self.stream_proof_button(cx))
+                                            .children(self.voice_dictation_button(cx))
+                                            .children(self.self_destruct_button(cx))
+                                            .children(self.quick_messages_button(cx))
                                             .children(silent_button)
                                             .children(silent_typing_button)
                                             .children(signature_button)
@@ -20545,6 +20579,8 @@ impl Render for Root {
                                                     .flex_1()
                                                     .min_w(px(0.))
                                                     .h_full()
+                                                    .relative()
+                                                    .children(self.channel_wallpaper_layer())
                                                     // Module 626977 over the list: a locked thread's bar, or the
                                                     // notice of a channel just marked unread for every message.
                                                     .children(self.thread_lock_notice(cx))
@@ -21313,6 +21349,9 @@ impl Render for Root {
             .children(self.cursor_buddy_overlay(cx))
             .children(self.toast_notifications_layer(cx))
             .children(self.invisible_chat_modals(cx))
+            .children(self.summary_modal(cx))
+            .children(self.quick_messages_modal(cx))
+            .children(self.event_log_modal(cx))
             .children(self.timezones_modal(cx))
             .children(self.translate_modal(cx))
             .children(self.collapsible_ui_detached_user_area(cx))

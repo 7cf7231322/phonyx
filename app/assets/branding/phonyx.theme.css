@@ -1,0 +1,48 @@
+/**
+ * @name Phonyx
+ * @description Ember accent in place of the blue one.
+ * @author Phonyx
+ * @version 1.0.0
+ */
+
+:root {
+    --brand-100: #fff1ea;
+    --brand-130: #ffe8dd;
+    --brand-160: #ffdecd;
+    --brand-200: #ffcfb7;
+    --brand-230: #ffc2a4;
+    --brand-260: #ffb492;
+    --brand-300: #ffa47b;
+    --brand-330: #ff9866;
+    --brand-345: #ff9460;
+    --brand-360: #fa8a54;
+    --brand-400: #f57a43;
+    --brand-430: #ee6c36;
+    --brand-460: #e8622d;
+    --brand-500: #e2592a;
+    --brand-530: #cc4d23;
+    --brand-560: #b9441f;
+    --brand-600: #a33b1b;
+    --brand-630: #8f3418;
+    --brand-660: #7e2e15;
+    --brand-700: #672511;
+    --brand-730: #551f0f;
+    --brand-760: #471a0d;
+    --brand-800: #3a150a;
+    --brand-830: #2f1108;
+    --brand-860: #240d06;
+    --brand-900: #170804;
+
+    --background-brand: #e2592a;
+    --control-primary-background-default: #e2592a;
+    --control-primary-background-hover: #cc4d23;
+    --control-primary-background-active: #b9441f;
+    --control-primary-border-default: #e2592a;
+    --control-primary-border-hover: #cc4d23;
+    --control-primary-border-active: #b9441f;
+    --control-brand-foreground: #ff9866;
+    --control-brand-foreground-new: #ff9866;
+    --text-brand: #ff9866;
+    --text-link: #ff9866;
+    --border-focus: #ff9866;
+}

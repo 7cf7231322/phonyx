@@ -47,9 +47,31 @@ fn is_http(key: &str) -> bool {
     key.starts_with("http:") || key.starts_with("https:")
 }
 
+/// Whether `id` can be an application id. It comes from whoever connects (any web page can reach the local socket)
+/// and ends up in the path of a request made with the account's token, so nothing but digits may pass.
+fn is_application_id(id: &str) -> bool {
+    !id.is_empty() && id.len() <= 20 && id.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+#[cfg(test)]
+mod phonyx_tests {
+    use super::*;
+
+    #[test]
+    fn only_a_number_reaches_the_request_path() {
+        assert!(is_application_id("383226320970055681"));
+        for id in ["", "..%2F..%2Fguilds%2F1", "../../users/@me", "1?a=b", "1 2", "1/2", "abc"] {
+            assert!(!is_application_id(id), "{id}");
+        }
+    }
+}
+
 impl Cache {
     /// The application, from the store or from the server (`uM` fetches only what the store does not hold).
     pub async fn application(&self, dir: &dyn Directory, id: &str) -> Option<Value> {
+        if !is_application_id(id) {
+            return None;
+        }
         let known = self.applications.lock().expect("cache").get(id).cloned();
         if known.is_some() {
             return known;

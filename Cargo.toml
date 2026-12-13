@@ -167,6 +167,9 @@ strip = "symbols"
 panic = "unwind"
 
 # Keep real-time rendering, audio/DSP, Lottie, and media codecs at full speed.
+# Phonix: the application itself is compiled for speed, not size.
+[profile.release.package.gravecord]
+opt-level = 3
 [profile.release.package.gpui]
 opt-level = 3
 [profile.release.package.gpui_windows]

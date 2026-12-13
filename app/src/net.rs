@@ -6239,7 +6239,8 @@ async fn save_all_into(
     fetched.sort_by_key(|(index, ..)| *index);
     let (name, bytes) = match fetched.as_slice() {
         [] => return 0,
-        [(_, name, bytes)] => (name.clone(), bytes.clone()),
+        // The name came from the message: no path may leave the folder.
+        [(_, name, bytes)] => (crate::plugins::conversation_export::download_name(name), bytes.clone()),
         _ => {
             let files: Vec<(String, Vec<u8>)> = fetched
                 .iter()

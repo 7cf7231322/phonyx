@@ -143,7 +143,7 @@ impl State {
 
     /// None is a separator (desktop-core 1275).
     pub fn menu(self) -> Vec<Option<MenuItem>> {
-        let mut items = vec![Some(MenuItem::disabled("gravecord"))];
+        let mut items = vec![Some(MenuItem::disabled("phonyx"))];
         let v = self.voice;
         if v.connected {
             let mut mute = MenuItem::action("Mute", Action::Mute);
@@ -186,7 +186,7 @@ impl State {
                 Action::Acknowledgements,
             )),
             None,
-            Some(MenuItem::action("Quit gravecord", Action::Quit)),
+            Some(MenuItem::action("Quit phonyx", Action::Quit)),
         ]);
         items
     }

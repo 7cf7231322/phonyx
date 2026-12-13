@@ -19,6 +19,13 @@ const CLIPS_ENABLED: u64 = 1;
 /// `ALLOW_VOICE_RECORDING`: the Data & Privacy switch "Allow my voice to be recorded in Clips".
 const ALLOW_VOICE_RECORDING: u64 = 2;
 
+impl Call {
+    /// The address of the voice server this call connected to (VoiceServerInfo).
+    pub(in crate::ui) fn server_address(&self) -> Option<&str> {
+        self.rtc_server.as_ref().map(|(endpoint, _)| endpoint.as_str())
+    }
+}
+
 pub(crate) struct Call {
     /// The number of the voice connection this call opened last; 0 before the first.
     pub(super) generation: u64,

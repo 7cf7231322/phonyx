@@ -2107,6 +2107,8 @@ impl Element for EditorElement {
             && caret_shown
             && let Some(position) = laid.caret_position(caret, vertical)
         {
+            // Not in the pinned client: SmoothType glides the caret.
+            let position = glide_caret(bounds.origin, position, window);
             window.paint_quad(fill(
                 Bounds::new(
                     bounds.origin + position,
@@ -2116,6 +2118,29 @@ impl Element for EditorElement {
             ));
         }
     }
+}
+
+/// SmoothType: the caret of the field at `origin`, on its way to `target` while the plugin is on.
+fn glide_caret(origin: Point<Pixels>, target: Point<Pixels>, window: &mut Window) -> Point<Pixels> {
+    thread_local! {
+        /// The field last drawn and where its caret was drawn in it.
+        static LAST: std::cell::Cell<Option<(Point<Pixels>, (f32, f32))>> =
+            const { std::cell::Cell::new(None) };
+    }
+    if crate::plugins::bypassed() || !crate::plugins::on("SmoothType") {
+        return target;
+    }
+    let to = (f32::from(target.x), f32::from(target.y));
+    let from = match LAST.get() {
+        Some((field, at)) if field == origin => at,
+        _ => to,
+    };
+    let (at, arrived) = crate::plugins::smooth_type::step(from, to);
+    LAST.set(Some((origin, at)));
+    if !arrived {
+        window.request_animation_frame();
+    }
+    point(px(at.0), px(at.1))
 }
 
 /// The red wave under each misspelled range, row by row (a word that wraps gets a piece on each row). The wave sits one

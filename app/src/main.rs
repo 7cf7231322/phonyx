@@ -204,7 +204,7 @@ fn append_log(dir: &Path, text: &str) {
 
 /// What the user is told when startup fails: the whole error chain, plainly.
 fn fatal_text(error: &anyhow::Error) -> String {
-    format!("gravecord could not start.\n\n{error:#}")
+    format!("phonyx could not start.\n\n{error:#}")
 }
 
 /// A fatal error returned from `main`: written to the active profile's `panic.log`, and shown in a message box
@@ -217,7 +217,7 @@ fn report_fatal(error: &anyhow::Error) {
         append_log(&dir, &format!("fatal startup error: {error:#}\n"));
     }
     if !storage::is_capture_run() {
-        native_message("gravecord", &text);
+        native_message("phonyx", &text);
     }
 }
 
@@ -676,7 +676,7 @@ fn run() -> Result<()> {
     let (mut instance, instance_error) = match instance::claim() {
         Ok(instance::Launch::Forwarded) => return Ok(()),
         Ok(instance::Launch::Unresponsive) => {
-            native_message("gravecord", instance::NOT_RESPONDING);
+            native_message("phonyx", instance::NOT_RESPONDING);
             return Ok(());
         }
         Ok(instance::Launch::Primary(instance)) => (instance, None),
@@ -706,7 +706,18 @@ fn run() -> Result<()> {
         && let Some(dir) = storage::data_dir()
     {
         logging::start_tester_file(&dir.join("logs"));
-        tracing::info!(version = %updater::current_version(), "tester build");
+        let state = plugins::snapshot();
+        let enabled: Vec<&str> = plugins::DEFS
+            .iter()
+            .filter(|def| state.enabled(def.id))
+            .map(|def| def.id)
+            .collect();
+        tracing::info!(
+            version = %updater::current_version(),
+            master = state.master,
+            plugins = %enabled.join(", "),
+            "phonyx started"
+        );
     }
     if !storage::is_capture_run()
         && let Some(dir) = storage::data_dir()
@@ -755,7 +766,7 @@ fn run() -> Result<()> {
     }
     notifications::configure_process();
     let assets_root = find_assets().context(
-        "The program files are incomplete: the app/assets folder was not found next to gravecord.exe. Reinstall gravecord.",
+        "The program files are incomplete: the app/assets folder was not found next to the program. Reinstall phonyx.",
     )?;
     let capture = capture_args();
 
@@ -937,7 +948,7 @@ fn run() -> Result<()> {
                             window_min_size: Some(min_size),
                             titlebar: Some(TitlebarOptions {
                                 title: Some(
-                            crate::ui::plugin_hooks::title::window_base_title("gravecord").into(),
+                            crate::ui::plugin_hooks::title::window_base_title("phonyx").into(),
                         ),
                                 appears_transparent: true,
                                 ..Default::default()

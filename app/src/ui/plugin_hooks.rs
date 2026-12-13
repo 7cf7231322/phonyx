@@ -2,6 +2,25 @@
 
 mod account_panel;
 pub(in crate::ui) mod add_attachments;
+mod auto_unmute;
+mod channel_wallpaper;
+mod copy_user_id;
+mod export_dm;
+mod scam_links;
+mod stream_proof;
+mod voice_dictation;
+mod ai_summary;
+mod save_media;
+mod self_destruct;
+mod anti_nickname;
+mod friends_since;
+mod hypesquad;
+mod quick_messages;
+mod share_alert;
+mod status_cycler;
+mod voice_info;
+mod anti_move;
+mod events_journal;
 mod alt_krisp_switch;
 pub(in crate::ui) use alt_krisp_switch::noise_popout_off;
 pub(in crate::ui) mod always_animate;

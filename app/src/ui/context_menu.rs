@@ -496,6 +496,22 @@ pub(super) enum Act {
     PluginCopyServerProfileColors,
     /// Not in the pinned client: FollowVoiceUser's "Follow User" (`plugin_hooks/follow_voice_user.rs`).
     PluginFollowVoiceUser,
+    PluginCopyUserId,
+    PluginExportDm,
+    PluginSetWallpaper,
+    PluginRemoveWallpaper,
+    PluginSummarize,
+    PluginSaveMedia,
+    PluginSetGlobalWallpaper,
+    PluginRemoveGlobalWallpaper,
+    PluginFriendsSince,
+    PluginHouseBravery,
+    PluginHouseBrilliance,
+    PluginHouseBalance,
+    PluginHouseLeave,
+    PluginVoiceServer,
+    PluginAntiMove,
+    PluginEventLog,
     /// Not in the pinned client: HideMessages' "Hide DM" (`plugin_hooks/hide_messages.rs`).
     PluginHideDm,
     /// Not in the pinned client: ViewRaw's "View Raw" (`plugin_hooks/view_raw.rs`).
@@ -832,6 +848,22 @@ impl Act {
         Act::PluginCopyProfileColors,
         Act::PluginCopyServerProfileColors,
         Act::PluginFollowVoiceUser,
+        Act::PluginCopyUserId,
+        Act::PluginExportDm,
+        Act::PluginSetWallpaper,
+        Act::PluginRemoveWallpaper,
+        Act::PluginSummarize,
+        Act::PluginSaveMedia,
+        Act::PluginSetGlobalWallpaper,
+        Act::PluginRemoveGlobalWallpaper,
+        Act::PluginFriendsSince,
+        Act::PluginHouseBravery,
+        Act::PluginHouseBrilliance,
+        Act::PluginHouseBalance,
+        Act::PluginHouseLeave,
+        Act::PluginVoiceServer,
+        Act::PluginAntiMove,
+        Act::PluginEventLog,
         Act::PluginHideDm,
         Act::PluginViewRaw,
         Act::PluginToggleSignature,
@@ -1135,6 +1167,22 @@ impl Act {
             Act::PluginCopyProfileColors => 210,
             Act::PluginCopyServerProfileColors => 211,
             Act::PluginFollowVoiceUser => 212,
+            Act::PluginCopyUserId => 266,
+            Act::PluginExportDm => 267,
+            Act::PluginSetWallpaper => 268,
+            Act::PluginRemoveWallpaper => 269,
+            Act::PluginSummarize => 270,
+            Act::PluginSaveMedia => 271,
+            Act::PluginSetGlobalWallpaper => 272,
+            Act::PluginRemoveGlobalWallpaper => 273,
+            Act::PluginFriendsSince => 274,
+            Act::PluginHouseBravery => 275,
+            Act::PluginHouseBrilliance => 276,
+            Act::PluginHouseBalance => 277,
+            Act::PluginHouseLeave => 278,
+            Act::PluginVoiceServer => 279,
+            Act::PluginAntiMove => 280,
+            Act::PluginEventLog => 281,
             Act::PluginHideDm => 213,
             Act::PluginViewRaw => 214,
             Act::PluginToggleSignature => 215,
@@ -1294,6 +1342,22 @@ pub(super) fn status(act: Act) -> Status {
         | Act::PluginCopyProfileColors
         | Act::PluginCopyServerProfileColors
         | Act::PluginFollowVoiceUser
+        | Act::PluginCopyUserId
+        | Act::PluginExportDm
+        | Act::PluginSetWallpaper
+        | Act::PluginRemoveWallpaper
+        | Act::PluginSummarize
+        | Act::PluginSaveMedia
+        | Act::PluginSetGlobalWallpaper
+        | Act::PluginRemoveGlobalWallpaper
+        | Act::PluginFriendsSince
+        | Act::PluginHouseBravery
+        | Act::PluginHouseBrilliance
+        | Act::PluginHouseBalance
+        | Act::PluginHouseLeave
+        | Act::PluginVoiceServer
+        | Act::PluginAntiMove
+        | Act::PluginEventLog
         | Act::PluginHideDm
         | Act::PluginViewRaw
         | Act::PluginToggleSignature
@@ -6716,6 +6780,16 @@ impl Root {
         let items = self.with_copy_profile_colors_rows(items, target);
         // Not in the pinned client: FollowVoiceUser's row (`plugin_hooks/follow_voice_user.rs`).
         let items = self.with_follow_voice_user_row(items, target);
+        let items = self.with_copy_user_id_row(items, target);
+        let items = self.with_export_dm_row(items, target);
+        let items = self.with_wallpaper_rows(items, target);
+        let items = self.with_save_media_row(items, target);
+        let items = self.with_summary_row(items, target);
+        let items = self.with_friends_since_row(items, target);
+        let items = self.with_hypesquad_rows(items, target);
+        let items = self.with_voice_server_row(items, target);
+        let items = self.with_anti_move_row(items, target);
+        let items = self.with_event_log_row(items, target);
         // Not in the pinned client: HideMessages' "Hide DM" (`plugin_hooks/hide_messages.rs`).
         let items = self.with_hide_dm_row(items, target);
         // Not in the pinned client: ViewRaw's "View Raw" (`plugin_hooks/view_raw.rs`).
@@ -6906,7 +6980,7 @@ impl Root {
         cx: &mut Context<Self>,
     ) -> String {
         let sample = if text.trim().is_empty() {
-            "gravecord GPUI"
+            "phonyx GPUI"
         } else {
             text.trim()
         };
@@ -7268,6 +7342,24 @@ impl Root {
             (Act::PluginFollowVoiceUser, target) => {
                 self.follow_voice_user_toggle(target, cx);
             }
+            (Act::PluginCopyUserId, target) => self.copy_user_id(target, cx),
+            (Act::PluginExportDm, Target::Dm(channel)) => self.export_dm(channel, cx),
+            (Act::PluginSetWallpaper, target) => self.pick_wallpaper(target, cx),
+            (Act::PluginRemoveWallpaper, target) => self.remove_wallpaper(target, cx),
+            (Act::PluginSummarize, Target::Channel(channel) | Target::Dm(channel)) => {
+                self.summarize(channel, cx);
+            }
+            (Act::PluginSaveMedia, target) => self.save_media(target, cx),
+            (Act::PluginSetGlobalWallpaper, _) => self.pick_global_wallpaper(cx),
+            (Act::PluginRemoveGlobalWallpaper, _) => self.remove_global_wallpaper(cx),
+            (Act::PluginFriendsSince, target) => self.copy_friends_since(target, cx),
+            (Act::PluginHouseBravery, _) => self.set_hypesquad(1, cx),
+            (Act::PluginHouseBrilliance, _) => self.set_hypesquad(2, cx),
+            (Act::PluginHouseBalance, _) => self.set_hypesquad(3, cx),
+            (Act::PluginHouseLeave, _) => self.set_hypesquad(0, cx),
+            (Act::PluginVoiceServer, _) => self.copy_voice_server(cx),
+            (Act::PluginAntiMove, _) => self.toggle_anti_move(cx),
+            (Act::PluginEventLog, _) => self.open_event_log(cx),
             (Act::PluginHideDm, Target::Dm(channel)) => {
                 super::plugin_hooks::hide_messages::hide_dm(channel);
                 cx.notify();
