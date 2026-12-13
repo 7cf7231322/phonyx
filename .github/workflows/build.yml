@@ -13,6 +13,10 @@ jobs:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
       RUST_BACKTRACE: "1"
+      # rustup 1.29 refuses the "1.98.1-x86_64-pc-windows-msvc" channel written in
+      # rust-toolchain.toml ("target tuple in channel name"); build.ps1 overrides
+      # the same way.
+      RUSTUP_TOOLCHAIN: "1.98.1"
 
     steps:
       - name: Checkout
@@ -35,10 +39,10 @@ jobs:
           & 'C:\Program Files\LLVM\bin\clang.exe' --version
           echo "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
-      - name: Set up Rust toolchain (1.98.1, from rust-toolchain.toml)
+      - name: Set up Rust toolchain (1.98.1)
         shell: pwsh
         run: |
-          rustup set profile minimal
+          rustup toolchain install 1.98.1 --profile minimal
           rustup show active-toolchain
           rustc --version
 
