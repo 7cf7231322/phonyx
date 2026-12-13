@@ -1,0 +1,79 @@
+name: build phonyx.exe
+
+on:
+  push:
+    branches: [phonix, plugins]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      RUST_BACKTRACE: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install NASM
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          echo "C:\Program Files\NASM" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+
+      - name: Install LLVM (for libclang)
+        shell: pwsh
+        run: |
+          choco install llvm --version=18.1.8 -y --no-progress
+          echo "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: Set up Rust toolchain (1.98.1, from rust-toolchain.toml)
+        shell: pwsh
+        run: |
+          rustup set profile minimal
+          rustup show active-toolchain
+          rustc --version
+
+      - name: Cache cargo registry
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+          key: cargo-registry-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: cargo-registry-${{ runner.os }}-
+
+      - name: Cache cargo target
+        uses: actions/cache@v4
+        with:
+          path: target-final
+          key: cargo-target-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            cargo-target-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}-
+            cargo-target-${{ runner.os }}-
+
+      - name: Build phonyx.exe (release)
+        shell: pwsh
+        env:
+          CARGO_TARGET_DIR: target-final
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "3"
+        run: |
+          cargo build --release -p gravecord
+          if (-not (Test-Path 'target-final\release\phonyx.exe')) {
+            throw 'phonyx.exe was not produced'
+          }
+          Get-Item target-final\release\phonyx.exe | Select-Object Name,Length,LastWriteTime
+
+      - name: Upload phonyx.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonyx-${{ github.sha }}
+          path: target-final/release/phonyx.exe
+          if-no-files-found: error
+          retention-days: 14
