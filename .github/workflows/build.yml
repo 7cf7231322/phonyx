@@ -26,10 +26,13 @@ jobs:
           choco install nasm -y --no-progress
           echo "C:\Program Files\NASM" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
 
-      - name: Install LLVM (for libclang)
+      - name: Point at the runner's LLVM (libclang)
         shell: pwsh
         run: |
-          choco install llvm --version=18.1.8 -y --no-progress
+          if (-not (Test-Path 'C:\Program Files\LLVM\bin\libclang.dll')) {
+            choco install llvm -y --no-progress
+          }
+          & 'C:\Program Files\LLVM\bin\clang.exe' --version
           echo "LIBCLANG_PATH=C:\Program Files\LLVM\bin" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
 
       - name: Set up Rust toolchain (1.98.1, from rust-toolchain.toml)
