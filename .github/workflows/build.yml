@@ -27,13 +27,20 @@ jobs:
       - name: Fetch pinned Zed into vendor/zed and apply patches/gpui.patch
         shell: pwsh
         env:
-          # The commit vendor/zed is pinned at in the maintainer's local checkout.
-          ZED_COMMIT: b5cd310
+          # Full SHA of the commit vendor/zed is pinned at in the maintainer's local checkout.
+          ZED_COMMIT: b5cd310b3b54dfc659fcc06453e6358843dfe216
         run: |
-          git clone --filter=blob:none https://github.com/zed-industries/zed.git vendor/zed
-          git -C vendor/zed checkout $env:ZED_COMMIT
-          git -C vendor/zed apply --3way ../../patches/gpui.patch
-          Get-ChildItem vendor/zed/crates/gpui/Cargo.toml | Select-Object FullName,Length
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path vendor/zed -Force | Out-Null
+          Push-Location vendor/zed
+          git init -q
+          git remote add origin https://github.com/zed-industries/zed.git
+          git -c protocol.version=2 fetch --depth=1 origin $env:ZED_COMMIT
+          git checkout -q FETCH_HEAD
+          git apply --verbose ../../patches/gpui.patch
+          Pop-Location
+          Get-Item vendor/zed/crates/gpui/Cargo.toml | Select-Object FullName,Length
+          Get-Item vendor/zed/crates/gpui_platform/Cargo.toml | Select-Object FullName,Length
 
       - name: Install NASM
         shell: pwsh
