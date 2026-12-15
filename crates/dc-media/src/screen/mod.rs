@@ -179,6 +179,10 @@ impl Worker {
     }
 
     pub fn set_bitrate(&self, _bitrate: u32) {}
+    pub fn set_codec(&self, _codec: crate::VideoCodec) {}
+    pub fn take_codec_failure(&self) -> Option<crate::VideoCodec> {
+        None
+    }
     pub fn hold(&self, _held: bool) {}
     pub fn drop_every(&self, _interval: Option<u32>) {}
     pub fn force_keyframe(&self) {}
