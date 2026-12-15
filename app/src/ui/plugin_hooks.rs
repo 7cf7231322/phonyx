@@ -10,6 +10,7 @@ mod scam_links;
 mod stream_proof;
 mod voice_dictation;
 mod ai_summary;
+mod groq_key;
 mod save_media;
 mod self_destruct;
 mod anti_nickname;
@@ -1329,6 +1330,8 @@ pub(in crate::ui) fn has_own_section(id: &str) -> bool {
             | "SongSpotlight"
             | "BetterImageEditor"
             | "FileUpload"
+            | "AiSummarizer"
+            | "VoiceDictation"
     )
 }
 
@@ -1430,6 +1433,7 @@ impl super::Root {
             "SongSpotlight" => Some(self.song_spotlight_settings(cx)),
             "BetterImageEditor" => Some(self.better_image_editor_settings(cx)),
             "FileUpload" => Some(self.file_upload_settings(cx)),
+            "AiSummarizer" | "VoiceDictation" => Some(self.groq_key_settings(cx)),
             "SearchFix" => Some(
                 gpui::div()
                     .text_size(gpui::px(14.))

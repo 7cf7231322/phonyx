@@ -51,7 +51,7 @@ fn audio_file(id: u64) -> std::path::PathBuf {
 impl Root {
     fn toggle_dictation(&mut self, cx: &mut Context<Self>) {
         let Some(recorder) = RECORDING.with(|slot| slot.borrow_mut().take()) else {
-            if setting("apiKey").is_empty() {
+            if super::groq_key::api_key().is_empty() {
                 self.put_app_toast(
                     "Ajoute ta clé Groq dans Paramètres, Phonyx, VoiceDictation.".to_owned(),
                     false,
@@ -107,7 +107,7 @@ impl Root {
             key,
             method: reqwest::Method::POST,
             url: URL.to_owned(),
-            bearer: Some(setting("apiKey")),
+            bearer: Some(super::groq_key::api_key()),
             body: ServiceBody::Form(parts),
             exchange: false,
         });

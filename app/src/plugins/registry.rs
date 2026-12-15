@@ -1007,6 +1007,10 @@ pub(crate) const SHOWN_WHEN: &[(&str, &str, &str)] = &[
     ("Quoter", "grayscale", ""),
     ("Quoter", "showWatermark", ""),
     ("Quoter", "saveAsGif", ""),
+    // The Groq key is kept in the credential store and edited in the plugins' own section; this old plain setting
+    // only stays so that a key saved by an older version can be moved there.
+    ("AiSummarizer", "apiKey", ""),
+    ("VoiceDictation", "apiKey", ""),
     // `hidden: true`: FileUpload's provider settings are edited inside its custom configuration panel.
     ("FileUpload", "serviceType", ""),
     ("FileUpload", "serviceUrl", ""),
@@ -1500,7 +1504,7 @@ pub(crate) const DEFS: &[Def] = &[
             Setting {
                 key: "apiKey",
                 label: "Groq API Key",
-                description: "Your own key from console.groq.com. Empty to use VoiceDictation's.",
+                description: "Your own key from console.groq.com. Kept in Windows Credential Manager, shared with VoiceDictation.",
                 kind: Kind::Text {
                     default: "",
                     max_len: 200,
@@ -14342,7 +14346,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "VoiceDictation",
         name: "VoiceDictation",
-        description: "Dicte un message : ta voix est envoyée à Groq. Mets ta clé Groq dans les réglages du plugin, puis bouton micro « Dictée vocale » dans la barre de message.",
+        description: "Dicte un message : ta voix est envoyée à Groq. Mets ta clé Groq dans les réglages du plugin (elle est gardée dans le Gestionnaire d'informations d'identification de Windows, Windows Credential Manager), puis bouton micro « Dictée vocale » dans la barre de message.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/voiceDictation/index.tsx",
         authors: &["Nightcord contributors"],
@@ -14351,7 +14355,7 @@ pub(crate) const DEFS: &[Def] = &[
             Setting {
                 key: "apiKey",
                 label: "Groq API Key",
-                description: "Your own key from console.groq.com. Saved on this PC in plain text.",
+                description: "Your own key from console.groq.com. Kept in Windows Credential Manager, shared with AiSummarizer.",
                 kind: Kind::Text {
                     default: "",
                     max_len: 200,
