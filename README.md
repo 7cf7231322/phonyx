@@ -11,6 +11,7 @@ plus de 300 plugins intégrés et aucune télémétrie.
 
 [**⬇ Télécharger Phonyx**](https://github.com/7cf7231322/phonyx/releases/latest) ·
 [Site web](https://7cf7231322.github.io/phonyx/) ·
+[Serveur Discord](https://discord.gg/64qmjWtW3u) ·
 [Confidentialité](PRIVACY.md) ·
 [Liste des plugins](PLUGINS.md)
 
@@ -83,7 +84,7 @@ côté de `phonyx.exe`. Avec l'installateur, ça n'arrive pas ; avec le zip port
 **Et Linux ou macOS ?** Pas pour l'instant : Phonyx est un client Windows. Un portage demande un vrai travail et
 ne sera annoncé que lorsqu'il fonctionne.
 
-**Je veux signaler un bug.** Ouvre une [issue](https://github.com/7cf7231322/phonyx/issues) en décrivant ce que
+**Je veux de l’aide ou signaler un bug.** Rejoins le [serveur Discord](https://discord.gg/64qmjWtW3u) ou ouvre une [issue](https://github.com/7cf7231322/phonyx/issues) en décrivant ce que
 tu as fait et ce que tu as vu. Ne colle jamais ton jeton Discord dans une issue.
 
 ## Pour les développeurs
