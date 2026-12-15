@@ -1,6 +1,6 @@
 # Privacy
 
-Phonyx est un fork de [Gravecord](https://github.com/gravecord/gravecord) 0.6.0 : cette page décrit ce que Phonyx envoie et garde, et reste en anglais comme le reste de la documentation du code.
+Phonyx est un fork de Gravecord 0.6.0 : cette page décrit ce que Phonyx envoie et garde, et reste en anglais comme le reste de la documentation du code.
 
 What Phonyx sends, where it sends it, and what it keeps on your PC. Everything here can be checked in the source
 code of this repository. If you find something this page does not mention, please open an issue.
