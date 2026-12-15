@@ -28,20 +28,19 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Fetch pinned Zed into vendor/zed and apply patches/gpui.patch
+      - name: Fetch Phonyx's Zed fork (GPUI already patched) into vendor/zed
         shell: pwsh
         env:
-          # Full SHA of the commit vendor/zed is pinned at in the maintainer's local checkout.
-          ZED_COMMIT: b5cd310b3b54dfc659fcc06453e6358843dfe216
+          # Tag of the 7cf7231322/phonyx-zed fork: Zed b5cd310 with patches/gpui.patch already applied.
+          ZED_REF: phonyx-b5cd310
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Path vendor/zed -Force | Out-Null
           Push-Location vendor/zed
           git init -q
-          git remote add origin https://github.com/zed-industries/zed.git
-          git -c protocol.version=2 fetch --depth=1 origin $env:ZED_COMMIT
+          git remote add origin https://github.com/7cf7231322/phonyx-zed.git
+          git -c protocol.version=2 fetch --depth=1 origin "refs/tags/$env:ZED_REF"
           git checkout -q FETCH_HEAD
-          git apply --verbose ../../patches/gpui.patch
           Pop-Location
           Get-Item vendor/zed/crates/gpui/Cargo.toml | Select-Object FullName,Length
           Get-Item vendor/zed/crates/gpui_platform/Cargo.toml | Select-Object FullName,Length
