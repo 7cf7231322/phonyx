@@ -45,19 +45,7 @@ Phonyx reprend toute la base de Gravecord et y ajoute :
 Ce qui n'a **pas** été repris, par choix : envoi en masse, usurpation, surveillance d'autres utilisateurs, copie de
 serveurs, manipulation de jetons de compte, contournement de la modération.
 
-## Récupérer un build
-
-### Depuis l'Action GitHub
-
-1. Ouvre l'onglet [**Actions**](https://github.com/7cf7231322/phonyx/actions).
-2. Choisis le dernier run **build phonyx.exe** réussi sur la branche `main`.
-3. Télécharge l'artefact `phonyx-<sha>.zip`.
-4. Dézippe et lance `phonyx.exe`.
-
-Les artefacts expirent au bout de 14 jours ; relance le workflow à la main (**Run workflow** sur la page de l'action)
-si tu arrives trop tard.
-
-### Compiler toi-même
+## Compiler
 
 Sur Windows, avec Rust 1.98.1, NASM et LLVM (pour `libclang`) installés :
 
