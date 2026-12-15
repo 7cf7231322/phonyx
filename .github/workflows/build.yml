@@ -2,7 +2,7 @@ name: build phonyx.exe
 
 on:
   push:
-    branches: [phonix, plugins]
+    branches: [main, plugins]
   workflow_dispatch:
 
 jobs:
