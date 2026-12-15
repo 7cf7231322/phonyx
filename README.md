@@ -3,7 +3,7 @@
 # Phonyx
 
 **Un client Discord natif pour Windows, en Rust, avec 26 plugins en plus.**<br>
-Phonyx est un fork de [Phonyx 0.6.0](https://github.com/7cf7231322/phonyx) : même socle Rust + GPUI, sans
+Phonyx est un fork de [Gravecord 0.6.0](https://github.com/LoreanXavier/gravecord) : même socle Rust + GPUI, sans
 Electron, sans moteur de navigateur, avec le catalogue Vencord/Equicord d'origine plus 26 plugins repris de
 [Nightcord](https://nightcord.st/) et d'Illegalcord, retravaillés pour tenir dans un client natif.
 
@@ -21,9 +21,9 @@ Electron, sans moteur de navigateur, avec le catalogue Vencord/Equicord d'origin
 > Discord, et l'usage d'un client tiers est contraire aux conditions d'utilisation de Discord : le compte est à toi,
 > le risque aussi.
 
-## En quoi c'est Phonyx et plus Phonyx
+## En quoi c'est Phonyx
 
-Phonyx reprend toute la base de Phonyx et y ajoute :
+Phonyx reprend toute la base du projet d'origine et y ajoute :
 
 - Le nom, le logo flamme et le thème `phonyx.theme.css`.
 - 26 plugins supplémentaires venus de Nightcord et d'Illegalcord, réécrits en Rust natif (pas de patch webpack) :
@@ -76,7 +76,7 @@ Le binaire sort à `target\release\phonyx.exe`. Le script local `C:\phx\build.ps
 
 ## Crédits et licence
 
-- **Phonyx** par [LoreanXavier](https://github.com/7cf7231322/phonyx), sous GPL-3.0-or-later. Phonyx hérite
+- **Gravecord** par [LoreanXavier](https://github.com/LoreanXavier/gravecord), sous GPL-3.0-or-later. Phonyx hérite
   de cette licence.
 - Les plugins ajoutés viennent de **Nightcord** et de **Illegalcord**, également sous GPL-3.0-or-later. Chaque
   plugin porté nomme son fichier source d'origine dans l'en-tête du module Rust.

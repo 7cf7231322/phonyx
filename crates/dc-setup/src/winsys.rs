@@ -1094,7 +1094,7 @@ mod tests {
             classify(Some(Path::new(r"C:\elsewhere\x.exe")), "x.exe", &me),
             Match::No
         );
-        assert_eq!(classify(None, "GraveCord.EXE", &me), Match::Unknown);
+        assert_eq!(classify(None, "Phonyx.EXE", &me), Match::Unknown);
         assert_eq!(classify(None, "other.exe", &me), Match::No);
         // This very process is found through the real process list, whatever the spelling asked for.
         for spelling in [&me, &upper, &slashes] {

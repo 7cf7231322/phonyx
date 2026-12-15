@@ -559,7 +559,7 @@ mod tests {
     fn the_appimage_updates_from_the_updater_s_release_and_pacman_takes_the_version() {
         assert_eq!(
             update_information("https://github.com/7cf7231322/phonyx", false).unwrap(),
-            "gh-releases-zsync|LoreanXavier|phonyx|latest|phonyx-*-x86_64.AppImage.zsync"
+            "gh-releases-zsync|7cf7231322|phonyx|latest|phonyx-*-x86_64.AppImage.zsync"
         );
         assert!(
             update_information("https://github.com/a/b/", true)
