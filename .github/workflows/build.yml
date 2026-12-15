@@ -168,7 +168,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends build-essential clang cmake nasm pkg-config \
             libasound2-dev libfontconfig-dev libssl-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
             libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libx11-xcb-dev libdbus-1-dev \
-            libunwind-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            libspeechd-dev libunwind-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
             libvulkan-dev libgbm-dev libdrm-dev libglib2.0-dev libzstd-dev zsync
 
       - name: Set up Rust toolchain (1.98.1)
