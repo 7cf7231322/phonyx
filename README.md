@@ -50,7 +50,7 @@ serveurs, manipulation de jetons de compte, contournement de la modération.
 ### Depuis l'Action GitHub
 
 1. Ouvre l'onglet [**Actions**](https://github.com/7cf7231322/phonyx/actions).
-2. Choisis le dernier run **build phonyx.exe** réussi sur la branche `phonix`.
+2. Choisis le dernier run **build phonyx.exe** réussi sur la branche `main`.
 3. Télécharge l'artefact `phonyx-<sha>.zip`.
 4. Dézippe et lance `phonyx.exe`.
 
@@ -70,10 +70,9 @@ Le binaire sort à `target\release\phonyx.exe`. Le script local `C:\phx\build.ps
 
 ## Branches
 
-- **`phonix`** : la branche de travail Phonyx, avec tout le renommage, la CI et les plugins ajoutés.
+- **`main`** : la branche de travail Phonyx, avec tout le renommage, la CI et les plugins ajoutés.
 - **`plugins`** : coupée pour n'avoir que les nouveaux plugins (sans le renommage Phonyx), pour une éventuelle
   contribution en amont.
-- **`main`** : laissée comme on l'a trouvée.
 
 ## Crédits et licence
 
