@@ -138,3 +138,172 @@ jobs:
           gh release view $env:GITHUB_REF_NAME 2>$null
           if ($LASTEXITCODE -ne 0) { gh release create $env:GITHUB_REF_NAME --title "Phonyx $env:GITHUB_REF_NAME" --notes "Phonyx $env:GITHUB_REF_NAME" }
           gh release upload $env:GITHUB_REF_NAME @files --clobber
+
+  linux:
+    # Linux build: tarball (portable), AppImage (self-updating) and Arch package. Not required for the Windows release.
+    runs-on: ubuntu-22.04
+    continue-on-error: true
+    timeout-minutes: 180
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      # rust-toolchain.toml names the Windows toolchain; this overrides it as the Windows job does.
+      RUSTUP_TOOLCHAIN: "1.98.1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch the Phonyx fork of Zed (GPUI already patched) into vendor/zed
+        run: |
+          set -e
+          mkdir -p vendor/zed && cd vendor/zed
+          git init -q
+          git remote add origin https://github.com/7cf7231322/phonyx-zed.git
+          git -c protocol.version=2 fetch --depth=1 origin refs/tags/phonyx-b5cd310
+          git checkout -q FETCH_HEAD
+
+      - name: System libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential clang cmake nasm pkg-config \
+            libasound2-dev libfontconfig-dev libssl-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libxcb1-dev libxcb-render0-dev libxcb-shape0-dev libxcb-xfixes0-dev libx11-xcb-dev libdbus-1-dev \
+            libpulse-dev libspeechd-dev libunwind-dev libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
+            libvulkan-dev libgbm-dev libdrm-dev libglib2.0-dev libzstd-dev zsync
+
+      - name: Set up Rust toolchain (1.98.1)
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal
+          rustup default 1.98.1
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git/db
+            target-final
+          key: cargo-linux-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: cargo-linux-
+
+      - name: Package (tarball, AppImage, Arch)
+        env:
+          CARGO_TARGET_DIR: target-final
+          PHONYX_RELEASE_SEED: ${{ secrets.PHONYX_RELEASE_SEED }}
+        run: |
+          set -e
+          [ -n "$PHONYX_RELEASE_SEED" ] || { echo "the PHONYX_RELEASE_SEED secret is missing"; exit 1; }
+          keys="$RUNNER_TEMP/phonyx-release-keys"; mkdir -p "$keys"
+          printf %s "$PHONYX_RELEASE_SEED" | tr -d "[:space:]" > "$keys/phonyx-release-ed25519.seed"
+          export PHONYX_RELEASE_KEYS="$keys" PHONYX_DIST_DIR="$PWD/dist"
+          cargo metadata --format-version 1 >/dev/null
+          git update-index --assume-unchanged Cargo.lock
+          if [ "$GITHUB_REF" = refs/heads/main ] || [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            git checkout -q -B main
+            cargo xtask package-linux --release
+          else
+            cargo xtask package-linux --release --allow-dirty
+          fi
+          ls -la dist dist/* | head -40
+
+      - name: Upload the Linux files
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonyx-linux-${{ github.sha }}
+          path: |
+            dist/**/*.tar.gz
+            dist/**/*.AppImage
+            dist/**/*.zsync
+            dist/**/*.manifest
+            dist/**/*.pkg.tar.zst
+            dist/**/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  macos:
+    # macOS build: portable zip (Phonyx.app, ad-hoc signed, what the updater downloads) and dmg, for arm64 and x86_64.
+    # Not required for the Windows release; unsigned, so Gatekeeper needs a right click, Open.
+    name: macos-${{ matrix.arch }}
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            triple: aarch64-apple-darwin
+          - runner: macos-15-intel
+            arch: x86_64
+            triple: x86_64-apple-darwin
+    env:
+      CARGO_TERM_COLOR: always
+      CARGO_INCREMENTAL: "0"
+      # rust-toolchain.toml names the Windows toolchain; this overrides it as the Windows job does.
+      RUSTUP_TOOLCHAIN: "1.98.1"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Fetch the Phonyx fork of Zed (GPUI already patched) into vendor/zed
+        run: |
+          set -e
+          mkdir -p vendor/zed && cd vendor/zed
+          git init -q
+          git remote add origin https://github.com/7cf7231322/phonyx-zed.git
+          git -c protocol.version=2 fetch --depth=1 origin refs/tags/phonyx-b5cd310
+          git checkout -q FETCH_HEAD
+
+      - name: Build tools
+        run: |
+          brew install cmake nasm pkg-config
+          # gpui compiles its Metal shaders with xcrun metal; recent Xcode ships the compiler as a separate component.
+          xcrun -find metal >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain || true
+
+      - name: Set up Rust toolchain (1.98.1)
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal --target ${{ matrix.triple }}
+          rustc --version
+
+      - name: Cache cargo
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git/db
+            target-final
+          key: cargo-macos-${{ matrix.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: cargo-macos-${{ matrix.arch }}-
+
+      - name: Package (zip, dmg)
+        env:
+          CARGO_TARGET_DIR: target-final
+          PHONYX_RELEASE_SEED: ${{ secrets.PHONYX_RELEASE_SEED }}
+        run: |
+          set -e
+          [ -n "$PHONYX_RELEASE_SEED" ] || { echo "the PHONYX_RELEASE_SEED secret is missing"; exit 1; }
+          keys="$RUNNER_TEMP/phonyx-release-keys"; mkdir -p "$keys"
+          printf %s "$PHONYX_RELEASE_SEED" | tr -d "[:space:]" > "$keys/phonyx-release-ed25519.seed"
+          export PHONYX_RELEASE_KEYS="$keys" PHONYX_DIST_DIR="$PWD/dist"
+          cargo metadata --format-version 1 >/dev/null
+          git update-index --assume-unchanged Cargo.lock
+          if [ "$GITHUB_REF" = refs/heads/main ] || [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            git checkout -q -B main
+            cargo xtask package-macos --arch ${{ matrix.arch }}
+          else
+            cargo xtask package-macos --arch ${{ matrix.arch }} --allow-dirty
+          fi
+          ls -la dist dist/* | head -40
+
+      - name: Upload the macOS files
+        uses: actions/upload-artifact@v4
+        with:
+          name: phonyx-macos-${{ matrix.arch }}-${{ github.sha }}
+          path: |
+            dist/**/*.zip
+            dist/**/*.dmg
+            dist/**/*.manifest
+            dist/**/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
