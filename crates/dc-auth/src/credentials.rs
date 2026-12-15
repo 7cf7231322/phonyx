@@ -178,6 +178,16 @@ impl Store {
     }
 }
 
+/// Deletes every Windows Credential Manager entry the app made: those of [`SERVICE`] (the login and the Switch Accounts
+/// entries) and of the plugin services (`phonyx-plugins`, and the per-profile `phonyx-plugins-<profile>`). The
+/// uninstaller calls this when the user chooses to delete their data. An empty store is not an error.
+#[cfg(windows)]
+pub fn forget_app_entries() -> Result<(), CredentialError> {
+    let first = native::delete_matching(&format!("{SERVICE}/*"));
+    let second = native::delete_matching(&format!("{SERVICE}-plugins*"));
+    first.and(second)
+}
+
 #[cfg(windows)]
 mod native {
     use super::CredentialError;
@@ -186,8 +196,8 @@ mod native {
     use std::ptr;
     use windows_sys::Win32::Foundation::{ERROR_NOT_FOUND, GetLastError};
     use windows_sys::Win32::Security::Credentials::{
-        CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW, CredFree,
-        CredReadW, CredWriteW,
+        CRED_PERSIST_LOCAL_MACHINE, CRED_TYPE_GENERIC, CREDENTIALW, CredDeleteW, CredEnumerateW,
+        CredFree, CredReadW, CredWriteW,
     };
 
     fn wide(text: &str) -> Vec<u16> {
@@ -250,6 +260,38 @@ mod native {
             return Err(CredentialError::Unavailable);
         }
         Ok(())
+    }
+
+    /// Deletes the generic credentials whose target name matches `filter` (Credential Manager's own wildcard: a
+    /// `*` at the end). Finding none is not an error; one that cannot be deleted is.
+    pub fn delete_matching(filter: &str) -> Result<(), CredentialError> {
+        let pattern = wide(filter);
+        let mut count: u32 = 0;
+        let mut found: *mut *mut CREDENTIALW = ptr::null_mut();
+        let ok = unsafe { CredEnumerateW(pattern.as_ptr(), 0, &mut count, &mut found) };
+        if ok == 0 {
+            return match unsafe { GetLastError() } {
+                ERROR_NOT_FOUND => Ok(()),
+                _ => Err(CredentialError::Unavailable),
+            };
+        }
+        let mut failed = false;
+        for index in 0..count as usize {
+            let credential = unsafe { &**found.add(index) };
+            if credential.Type != CRED_TYPE_GENERIC || credential.TargetName.is_null() {
+                continue;
+            }
+            let deleted = unsafe { CredDeleteW(credential.TargetName, CRED_TYPE_GENERIC, 0) };
+            if deleted == 0 && unsafe { GetLastError() } != ERROR_NOT_FOUND {
+                failed = true;
+            }
+        }
+        unsafe { CredFree(found.cast()) };
+        if failed {
+            Err(CredentialError::Unavailable)
+        } else {
+            Ok(())
+        }
     }
 }
 

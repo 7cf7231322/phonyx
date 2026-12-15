@@ -5,6 +5,7 @@ use crate::paths::{self, MANIFEST, UNINSTALLER};
 use crate::payload::Archive;
 use crate::winsys;
 use anyhow::{Context, Result, bail};
+use std::cmp::Ordering;
 use std::path::{Path, PathBuf};
 
 pub struct Plan {
@@ -154,6 +155,80 @@ pub fn size_kib(archive: &Archive) -> u32 {
         / 1024) as u32
 }
 
+/// A version split into its dotted numbers and its pre-release parts (`0.5.3-nightly.202612081510`), or `None` when it is
+/// not of that shape.
+fn parse_version(text: &str) -> Option<(Vec<u64>, Option<Vec<String>>)> {
+    let text = text.trim();
+    let text = text.strip_prefix('v').unwrap_or(text);
+    let (core, pre) = match text.split_once('-') {
+        Some((core, pre)) => (core, Some(pre)),
+        None => (text, None),
+    };
+    let core: Option<Vec<u64>> = core.split('.').map(|part| part.parse::<u64>().ok()).collect();
+    let pre = pre.map(|pre| pre.split('.').map(str::to_owned).collect::<Vec<String>>());
+    Some((core?, pre))
+}
+
+/// How `incoming` stands to `installed`: `Greater` is an update, `Less` a downgrade. `None` when either is not a plain
+/// version, or when one is a nightly build and the other not: a switch between the channels goes either way (the
+/// updater allows it), so the installer does not judge it.
+pub fn compare_versions(installed: &str, incoming: &str) -> Option<Ordering> {
+    let (old_core, old_pre) = parse_version(installed)?;
+    let (new_core, new_pre) = parse_version(incoming)?;
+    let nightly = |pre: &Option<Vec<String>>| {
+        pre.as_ref()
+            .is_some_and(|parts| parts.first().is_some_and(|part| part == "nightly"))
+    };
+    if nightly(&old_pre) != nightly(&new_pre) {
+        return None;
+    }
+    for index in 0..old_core.len().max(new_core.len()) {
+        let old = old_core.get(index).copied().unwrap_or(0);
+        let new = new_core.get(index).copied().unwrap_or(0);
+        if old != new {
+            return Some(new.cmp(&old));
+        }
+    }
+    Some(match (&old_pre, &new_pre) {
+        (None, None) => Ordering::Equal,
+        // A pre-release sorts below the release it leads to.
+        (None, Some(_)) => Ordering::Less,
+        (Some(_), None) => Ordering::Greater,
+        (Some(old), Some(new)) => {
+            let mut order = Ordering::Equal;
+            for index in 0..old.len().max(new.len()) {
+                order = match (old.get(index), new.get(index)) {
+                    (Some(p), Some(q)) => match (p.parse::<u64>(), q.parse::<u64>()) {
+                        (Ok(p), Ok(q)) => q.cmp(&p),
+                        _ => q.as_str().cmp(p.as_str()),
+                    },
+                    (None, Some(_)) => Ordering::Greater,
+                    (Some(_), None) => Ordering::Less,
+                    (None, None) => Ordering::Equal,
+                };
+                if order != Ordering::Equal {
+                    break;
+                }
+            }
+            order
+        }
+    })
+}
+
+/// A swap that failed and could not be undone completely: files of the install are missing or of the new version, and
+/// the old copies are kept beside them as `<name>.gc-old`. Distinct from an ordinary failure, after which the old
+/// install is intact.
+#[derive(Debug)]
+pub struct RecoveryNeeded(pub String);
+
+impl std::fmt::Display for RecoveryNeeded {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for RecoveryNeeded {}
+
 const STAGED: &str = ".gc-new";
 const BACKUP: &str = ".gc-old";
 
@@ -214,8 +289,12 @@ fn discard(staged: &[Staged]) {
 }
 
 /// Swaps the staged files in, in order (the exe first). Each old file is renamed to `<name>.gc-old` before the new one
-/// takes its place; if any step fails, the steps already done are undone and the old install is what remains. A crash
-/// in between leaves a mix that running setup again completes, because every step starts from whatever is there.
+/// takes its place; if any step fails, the steps already done are undone and the old install is what remains. If an
+/// undo itself fails, the backups are kept and a [`RecoveryNeeded`] error names them. A crash in between leaves a mix
+/// that running setup again completes, because every step starts from whatever is there.
+///
+/// The backups of a swap that went through are kept too, until [`drop_backups`]: the caller removes them once the
+/// rest of the install has finished.
 fn commit(staged: &[Staged]) -> Result<()> {
     commit_with(staged, &mut |_| Ok(()))
 }
@@ -225,6 +304,7 @@ fn commit_with(
     before_each: &mut dyn FnMut(usize) -> std::io::Result<()>,
 ) -> Result<()> {
     let mut done: Vec<(&Staged, bool)> = Vec::new();
+    let mut failures: Vec<String> = Vec::new();
     for (index, item) in staged.iter().enumerate() {
         let step = (|| -> std::io::Result<bool> {
             before_each(index)?;
@@ -234,8 +314,8 @@ fn commit_with(
                 std::fs::rename(&item.target, &item.backup)?;
             }
             if let Err(error) = std::fs::rename(&item.new, &item.target) {
-                if had_old {
-                    let _ = std::fs::rename(&item.backup, &item.target);
+                if had_old && let Err(restore) = std::fs::rename(&item.backup, &item.target) {
+                    failures.push(format!("{}: {restore}", item.target.display()));
                 }
                 return Err(error);
             }
@@ -245,24 +325,46 @@ fn commit_with(
             Ok(had_old) => done.push((item, had_old)),
             Err(error) => {
                 for (undo, had_old) in done.into_iter().rev() {
-                    if had_old {
-                        let _ = std::fs::rename(&undo.backup, &undo.target);
+                    let undone = if had_old {
+                        std::fs::rename(&undo.backup, &undo.target)
                     } else {
-                        let _ = std::fs::remove_file(&undo.target);
+                        std::fs::remove_file(&undo.target)
+                    };
+                    if let Err(restore) = undone {
+                        failures.push(format!("{}: {restore}", undo.target.display()));
                     }
                 }
                 discard(staged);
-                return Err(anyhow::anyhow!(
-                    "Could not replace {}: {error}. Nothing was changed; close phonyx and run setup again.",
-                    item.target.display()
-                ));
+                if failures.is_empty() {
+                    return Err(anyhow::anyhow!(
+                        "Could not replace {}: {error}. Nothing was changed; close phonyx and run setup again.",
+                        item.target.display()
+                    ));
+                }
+                // The backups stay: they hold the old files the failed undo could not put back.
+                let folder = item
+                    .backup
+                    .parent()
+                    .map(|parent| parent.display().to_string())
+                    .unwrap_or_default();
+                return Err(anyhow::Error::new(RecoveryNeeded(format!(
+                    "The install needs recovery. Could not replace {}: {error}, and could not restore: {}. \
+                     The previous files are kept as \"<name>{BACKUP}\" copies in {folder} and its subfolders; \
+                     close phonyx and run setup again, or copy them back by hand.",
+                    item.target.display(),
+                    failures.join("; ")
+                ))));
             }
         }
     }
+    Ok(())
+}
+
+/// Removes the `.gc-old` copies a finished swap kept (see [`commit_with`]).
+fn drop_backups(staged: &[Staged]) {
     for item in staged {
         let _ = std::fs::remove_file(&item.backup);
     }
-    Ok(())
 }
 
 /// Removes `.gc-new` and `.gc-old` files an interrupted update left beside the files of `names`.
@@ -291,6 +393,18 @@ pub fn install(
         .with_context(|| format!("Could not create {}", plan.dir.display()))?;
 
     let old = read_manifest(&plan.dir);
+    // An older setup never replaces a newer install (there is no downgrade option). The same version is let through
+    // here, as a repair from the window; a silent run skips it (`lib.rs`).
+    if let Some(old) = &old
+        && compare_versions(&old.version, &archive.version) == Some(Ordering::Less)
+    {
+        bail!(
+            "phonyx {} is already installed in {}; this setup is the older {}. Nothing was changed.",
+            old.version,
+            plan.dir.display(),
+            archive.version
+        );
+    }
     let mut manifest = Manifest {
         version: archive.version.clone(),
         ..Manifest::default()
@@ -368,22 +482,40 @@ pub fn install(
         }
     }
 
+    // The files are in place; shortcuts and registration are extras. A failure of those is a warning, not a failed
+    // install, and the backups of the swap are kept until they are done.
+    let mut warnings: Vec<String> = Vec::new();
     if plan.register {
         progress(920, "Adding shortcuts");
         let exe = plan.dir.join("phonyx.exe");
         for link in start_menu.iter().chain(desktop.iter()) {
-            winsys::create_shortcut(link, &exe, &plan.dir)?;
+            if let Err(error) = winsys::create_shortcut(link, &exe, &plan.dir) {
+                warnings.push(format!("shortcut {}: {error:#}", link.display()));
+            }
         }
         progress(960, "Registering the app");
-        winsys::register_uninstall(
+        if let Err(error) = winsys::register_uninstall(
             &plan.reg_key,
             &winsys::UninstallEntry {
                 version: &archive.version,
                 dir: &plan.dir,
                 size_kib: size_kib(archive),
             },
-        )?;
-        winsys::register_discord_protocol(&exe)?;
+        ) {
+            warnings.push(format!("Apps & features entry: {error:#}"));
+        }
+        if let Err(error) = winsys::register_discord_protocol(&exe) {
+            warnings.push(format!("discord:// link handler: {error:#}"));
+        }
+    }
+    drop_backups(&staged);
+    if !warnings.is_empty() {
+        let text = format!(
+            "phonyx was installed in {}, but these steps failed:\n{}\n",
+            plan.dir.display(),
+            warnings.join("\n")
+        );
+        let _ = std::fs::write(std::env::temp_dir().join("phonyx-setup-warnings.log"), text);
     }
     progress(1000, "Done");
     Ok(())
@@ -471,7 +603,13 @@ fn uninstall_as(dir: &Path, removal: &Removal, me: Option<&Path>) -> Result<()> 
 }
 
 fn remove_data(dir: &Path) -> Result<()> {
-    if dir.file_name().is_some_and(|name| name == "phonyx") && dir.is_dir() {
+    // Never a root or drive (no final component) and never the user's own folder; the caller has already checked that
+    // `dir` is the data folder the app uses (`lib.rs`).
+    let home = std::env::var_os("USERPROFILE").map(PathBuf::from);
+    let is_home = home
+        .as_deref()
+        .is_some_and(|home| paths::same_path(home, dir));
+    if dir.file_name().is_some_and(|name| name == "phonyx") && !is_home && dir.is_dir() {
         std::fs::remove_dir_all(dir)
             .with_context(|| format!("Could not remove {}", dir.display()))?;
     }

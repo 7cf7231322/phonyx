@@ -20,6 +20,8 @@ sha2 = "0.10"
 image = { version = "0.25", default-features = false, features = ["png", "webp"] }
 
 [target.'cfg(windows)'.dependencies]
+# The uninstaller deletes the app's Credential Manager entries (dc_auth::credentials) when the user deletes their data.
+dc-auth.workspace = true
 windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Graphics_Dwm",

@@ -127,6 +127,13 @@ fn setup(options: Options, exe: &Path) -> anyhow::Result<i32> {
         // An update over an install keeps its key, shortcut names and desktop shortcut: the app's updater names
         // only the folder.
         let old = install::read_manifest(&dir);
+        // The version this setup carries is already installed: nothing to do (an older one is refused by `install`).
+        if old.as_ref().is_some_and(|old| {
+            install::compare_versions(&old.version, &archive.version)
+                == Some(std::cmp::Ordering::Equal)
+        }) {
+            return Ok(0);
+        }
         let desktop = winsys::desktop_dir().ok();
         let plan = install::Plan::silent(dir, old.as_ref(), desktop.as_deref(), &options);
         close_running(&plan.dir.join("phonyx.exe"), true)?;
@@ -164,9 +171,11 @@ fn uninstall(options: &Options, exe: &Path) -> anyhow::Result<i32> {
             .ok_or_else(|| anyhow::anyhow!("no folder"))?
             .to_owned(),
     };
+    // The one folder the uninstaller may delete as data: `--data-dir` may name it differently spelled, never another.
+    let expected_data = winsys::local_app_data()?.join("phonyx");
     let data_dir = match &options.data_dir {
         Some(dir) => dir.clone(),
-        None => winsys::local_app_data()?.join("phonyx"),
+        None => expected_data.clone(),
     };
     let mut purge = options.purge_data;
     if !options.silent {
@@ -174,6 +183,13 @@ fn uninstall(options: &Options, exe: &Path) -> anyhow::Result<i32> {
             return Ok(0);
         }
         purge = !dialog::ask_keep_data(None, &data_dir);
+    }
+    if purge && !paths::same_path(&data_dir, &expected_data) {
+        anyhow::bail!(
+            "Refusing to delete {}: only {} may be deleted as phonyx's data. Nothing was removed.",
+            data_dir.display(),
+            expected_data.display()
+        );
     }
     close_running(&dir.join("phonyx.exe"), options.silent)?;
     install::uninstall(
@@ -183,6 +199,10 @@ fn uninstall(options: &Options, exe: &Path) -> anyhow::Result<i32> {
             data_dir,
         },
     )?;
+    // Deleting the data deletes the saved sign-in too (Credential Manager); keeping the data keeps it.
+    if purge && let Err(error) = dc_auth::credentials::forget_app_entries() {
+        eprintln!("Could not remove phonyx's entries from Windows Credential Manager: {error:?}");
+    }
     if !options.silent {
         dialog::info(None, "Uninstall phonyx", "phonyx was removed.");
     }
