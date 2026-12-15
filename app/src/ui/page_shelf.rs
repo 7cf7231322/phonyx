@@ -446,7 +446,7 @@ mod tests {
 
     fn temp_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-page-shelf-{name}-{}",
+            "phonyx-page-shelf-{name}-{}",
             std::process::id()
         ));
         let _ = std::fs::remove_dir_all(&dir);

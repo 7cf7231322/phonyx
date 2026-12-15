@@ -101,6 +101,10 @@ impl Root {
     }
 
     pub(in crate::ui) fn reply_tooltip_for_message(&self, target: &Message) -> Option<Tip> {
+        // A reply whose preview StreamProof is hiding must not show the same text through its hover tip.
+        if self.stream_proof_covers(target.id) {
+            return None;
+        }
         let cfg = config().filter(|c| c.on_reply)?;
         crate::plugins::note(ID);
         Some(format_tip(target, None, cfg.display))

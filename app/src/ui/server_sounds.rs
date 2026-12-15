@@ -1698,7 +1698,7 @@ impl Root {
         let factor = Self::preview_factor(volume);
         let cache = self.soundboard.decoded.clone();
         let _ = std::thread::Builder::new()
-            .name("gravecord-sound-preview".into())
+            .name("phonyx-sound-preview".into())
             .spawn(move || {
                 let cached = cache.lock().ok().and_then(|known| known.get(&id).cloned());
                 let decoded = match cached {

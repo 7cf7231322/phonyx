@@ -18,9 +18,9 @@ use zeroize::Zeroize;
 pub const SERVICE: &str = "phonyx";
 /// The environment variable naming a separate profile: its own credential service and its own data folder, so a
 /// second copy of the app keeps its login apart from the installed one's.
-pub const PROFILE_VAR: &str = "GRAVECORD_PROFILE";
+pub const PROFILE_VAR: &str = "PHONYX_PROFILE";
 
-/// The profile `GRAVECORD_PROFILE` names: 1 to 32 ASCII letters, digits, `-` or `_`, other than the names the
+/// The profile `PHONYX_PROFILE` names: 1 to 32 ASCII letters, digits, `-` or `_`, other than the names the
 /// app's own folders and services use (`capture`, `plugins`). Anything else is no profile.
 pub fn profile() -> Option<&'static str> {
     static PROFILE: OnceLock<Option<String>> = OnceLock::new();
@@ -148,7 +148,7 @@ pub struct Store {
 }
 
 impl Store {
-    /// The app's entries: [`SERVICE`], or the profile's own service when `GRAVECORD_PROFILE` names one.
+    /// The app's entries: [`SERVICE`], or the profile's own service when `PHONYX_PROFILE` names one.
     pub fn app() -> Self {
         Self::new(service_for(profile()))
     }
@@ -218,7 +218,7 @@ mod native {
 
     pub fn write(target: &str, secret: &[u8]) -> Result<(), CredentialError> {
         let mut name = wide(target);
-        let mut user = wide("gravecord");
+        let mut user = wide("phonyx");
         let mut blob = secret.to_vec();
         let credential = CREDENTIALW {
             Flags: 0,
@@ -351,7 +351,7 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn credential_manager_round_trip() {
-        let service = format!("gravecord-test-{}", std::process::id());
+        let service = format!("phonyx-test-{}", std::process::id());
         let store = Store::new(service);
         let name = account_entry("test-entry");
         let _ = store.forget(&name);

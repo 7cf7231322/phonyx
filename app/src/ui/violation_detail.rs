@@ -469,7 +469,7 @@ impl Root {
         };
         self.violation_detail_modal = Some(ViolationDetailModal {
             classification: "Spam & Platform Manipulation".to_owned(),
-            guild_name: Some("gravecord fixture".to_owned()),
+            guild_name: Some("phonyx fixture".to_owned()),
             origin,
             actions: vec![
                 "Your account has received a temporary warning.".to_owned(),

@@ -4904,7 +4904,7 @@ impl Root {
                 perk_name: dc_intl::tr("Level 2").to_owned(),
             },
             "purchasable" => PowerupCoachmarkKind::PurchasablePerks {
-                guild_name: "gravecord fixture".to_owned(),
+                guild_name: "phonyx fixture".to_owned(),
                 perk_names: vec![dc_intl::tr("Server Theme").to_owned()],
                 single_sku_id: Some(SKU_GUILD_THEME.to_owned()),
             },

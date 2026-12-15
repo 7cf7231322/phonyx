@@ -192,7 +192,7 @@ pub fn keep_tls_profile_in(path: std::path::PathBuf) {
     if TLS_PROFILE_FILE.get().is_some() {
         return;
     }
-    let force_pq = std::env::var_os("GRAVECORD_FORCE_PQ_TLS").as_deref()
+    let force_pq = std::env::var_os("PHONYX_FORCE_PQ_TLS").as_deref()
         == Some(std::ffi::OsStr::new("1"));
     if !force_pq && load_compact_tls_flag(&path, now_unix_secs()) {
         COMPACT_TLS_FALLBACK.store(true, Ordering::Relaxed);

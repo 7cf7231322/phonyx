@@ -1,20 +1,20 @@
 //! `cargo xtask package`: builds the release app and the setup stub, appends the payload and writes
-//! `gravecord-dist/gravecord-setup.exe`, then refreshes the portable folder next to it.
+//! `phonyx-dist/phonyx-setup.exe`, then refreshes the portable folder next to it.
 //!
-//! Two environment variables serve tests of the packaging itself: `GRAVECORD_DIST_DIR` writes into another folder
-//! instead of `gravecord-dist`, and `GRAVECORD_PACKAGE_SKIP_BUILD=1` reuses the release build already in
+//! Two environment variables serve tests of the packaging itself: `PHONYX_DIST_DIR` writes into another folder
+//! instead of `phonyx-dist`, and `PHONYX_PACKAGE_SKIP_BUILD=1` reuses the release build already in
 //! `target/dist`.
 //!
 //! The setup is signed as P.T.'s are: an update manifest (version, size and SHA-256 of the setup before it) and its
 //! Ed25519 signature are appended after the payload (`dc_release`). The app updater reads the release from GitHub's
 //! REST API and checks that signature against the public key built into it (`app/src/release_key.rs`); the release
-//! carries no file but the setup. The private key is a seed in `%USERPROFILE%\gravecord-release-keys` (or
-//! `GRAVECORD_RELEASE_KEYS`), outside every repository; it is made once, never printed and never replaced.
+//! carries no file but the setup. The private key is a seed in `%USERPROFILE%\phonyx-release-keys` (or
+//! `PHONYX_RELEASE_KEYS`), outside every repository; it is made once, never printed and never replaced.
 //!
 //! Provenance: a package is made only from a clean working tree whose HEAD is on `integration` or `main`; the build is
 //! stamped with that commit and a dirty flag (`app/build.rs`), which the app shows next to its version and writes into
 //! `panic.log`, and the output prints `commit: <hash>` for the release notes. `--allow-dirty` makes a local test
-//! package anyway and stamps it dirty, as does `GRAVECORD_PACKAGE_SKIP_BUILD` (which needs `--allow-dirty`). `--check`
+//! package anyway and stamps it dirty, as does `PHONYX_PACKAGE_SKIP_BUILD` (which needs `--allow-dirty`). `--check`
 //! runs the source checks alone. The signed update manifest is unchanged: the stamp is inside the app, not in it.
 //!
 //! The release build uses the static C runtime, so neither exe imports VCRUNTIME140. It goes to its own target folder
@@ -28,12 +28,12 @@ use std::process::Command;
 const TARGET_DIR: &str = "target/dist";
 
 pub(crate) fn dist_dir(repo: &Path) -> PathBuf {
-    if let Some(dir) = std::env::var_os("GRAVECORD_DIST_DIR") {
+    if let Some(dir) = std::env::var_os("PHONYX_DIST_DIR") {
         return PathBuf::from(dir);
     }
     repo.parent()
         .expect("repo has a parent")
-        .join("gravecord-dist")
+        .join("phonyx-dist")
 }
 
 pub(crate) fn app_version(repo: &Path) -> Result<String> {
@@ -287,22 +287,22 @@ pub fn check_update(repo: &Path, setup: &Path) -> Result<()> {
 fn build(repo: &Path, nightly: Option<&str>, commit: &str, dirty: bool) -> Result<()> {
     let mut command = Command::new("cargo");
     command
-        .env("GRAVECORD_BUILD_COMMIT", commit)
-        .env("GRAVECORD_BUILD_DIRTY", if dirty { "1" } else { "0" });
+        .env("PHONYX_BUILD_COMMIT", commit)
+        .env("PHONYX_BUILD_DIRTY", if dirty { "1" } else { "0" });
     match nightly {
         Some(version) => command
-            .env("GRAVECORD_CHANNEL", "nightly")
-            .env("GRAVECORD_BUILD_VERSION", version),
+            .env("PHONYX_CHANNEL", "nightly")
+            .env("PHONYX_BUILD_VERSION", version),
         None => command
-            .env_remove("GRAVECORD_CHANNEL")
-            .env_remove("GRAVECORD_BUILD_VERSION"),
+            .env_remove("PHONYX_CHANNEL")
+            .env_remove("PHONYX_BUILD_VERSION"),
     };
     let status = command
         .current_dir(repo)
         .env("RUSTFLAGS", "-C target-feature=+crt-static")
         .env("CARGO_BUILD_JOBS", "4")
         .args(["build", "--release", "-j", "4", "--target-dir", TARGET_DIR])
-        .args(["-p", "gravecord", "-p", "dc-setup"])
+        .args(["-p", "phonyx", "-p", "dc-setup"])
         .status()
         .context("could not run cargo")?;
     if !status.success() {
@@ -320,19 +320,19 @@ fn write_replacing(path: &Path, data: &[u8]) -> std::io::Result<()> {
     })
 }
 
-const SEED_NAME: &str = "gravecord-release-ed25519.seed";
-const PUBLIC_NAME: &str = "gravecord-release-ed25519.pub";
+const SEED_NAME: &str = "phonyx-release-ed25519.seed";
+const PUBLIC_NAME: &str = "phonyx-release-ed25519.pub";
 pub(crate) const KEY_SOURCE: &str = "app/src/release_key.rs";
 
-/// `GRAVECORD_RELEASE_KEYS`, else `gravecord-release-keys` in the user's folder (`%USERPROFILE%`, or `$HOME` on Linux).
+/// `PHONYX_RELEASE_KEYS`, else `phonyx-release-keys` in the user's folder (`%USERPROFILE%`, or `$HOME` on Linux).
 pub(crate) fn keys_dir() -> Result<PathBuf> {
-    if let Some(dir) = std::env::var_os("GRAVECORD_RELEASE_KEYS") {
+    if let Some(dir) = std::env::var_os("PHONYX_RELEASE_KEYS") {
         return Ok(PathBuf::from(dir));
     }
     let home = std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
         .context("no USERPROFILE or HOME for the release keys")?;
-    Ok(PathBuf::from(home).join("gravecord-release-keys"))
+    Ok(PathBuf::from(home).join("phonyx-release-keys"))
 }
 
 pub(crate) fn hex(bytes: &[u8]) -> String {
@@ -382,7 +382,7 @@ fn key_source(public: &[u8; 32]) -> String {
         .collect();
     format!(
         "//! The release public key: the Ed25519 key `cargo xtask package` signs every setup with (`xtask/src/package.rs`).\n\
-         //! Written by that command from the key in `%USERPROFILE%\\gravecord-release-keys`; the updater refuses any setup\n\
+         //! Written by that command from the key in `%USERPROFILE%\\phonyx-release-keys`; the updater refuses any setup\n\
          //! whose signed update manifest this key does not verify (`updater::verify_signed`).\n\n\
          pub const PUBLIC_KEY: [u8; 32] = [\n{}\n];\n",
         rows.join("\n")
@@ -413,7 +413,7 @@ fn update_manifest(version: &str, channel: &str, body: &[u8]) -> Vec<u8> {
         "version": version,
         "channel": channel,
         "package": {
-            "name": "gravecord-setup.exe",
+            "name": "phonyx-setup.exe",
             "size": body.len(),
             "sha256": hex(&dc_release::authenticode::digest(body)),
         },
@@ -470,30 +470,30 @@ pub(crate) fn mirror(from: &Path, to: &Path) -> Result<()> {
 /// What happened to the portable folder.
 #[derive(Debug, PartialEq, Eq)]
 enum Portable {
-    /// `gravecord.exe` and `app\assets` in the dist folder now match the new build.
+    /// `phonyx.exe` and `app\assets` in the dist folder now match the new build.
     Refreshed,
-    /// The exe was locked. The dist folder is untouched; the complete new build is in `gravecord-next\`.
+    /// The exe was locked. The dist folder is untouched; the complete new build is in `phonyx-next\`.
     Beside(PathBuf),
 }
 
 /// Refreshes the portable build in `dist`. The exe is replaced first; only when that works are the assets mirrored, so
 /// an old exe is never left with new assets. When the exe is locked (it is running), the existing folder is
-/// left exactly as it was and the whole new build (exe plus assets) goes to `dist\gravecord-next\`.
+/// left exactly as it was and the whole new build (exe plus assets) goes to `dist\phonyx-next\`.
 fn refresh_portable(dist: &Path, app_exe: &Path, assets: &Path) -> Result<Portable> {
     let exe_data = std::fs::read(app_exe)?;
-    let target = dist.join("gravecord.exe");
+    let target = dist.join("phonyx.exe");
     match write_replacing(&target, &exe_data) {
         Ok(()) => {
             mirror(assets, &dist.join("app").join("assets"))?;
             Ok(Portable::Refreshed)
         }
         Err(error) => {
-            let next = dist.join("gravecord-next");
+            let next = dist.join("phonyx-next");
             std::fs::create_dir_all(&next)?;
-            write_replacing(&next.join("gravecord.exe"), &exe_data)?;
+            write_replacing(&next.join("phonyx.exe"), &exe_data)?;
             mirror(assets, &next.join("app").join("assets"))?;
             println!(
-                "portable gravecord.exe is locked ({error}); {} left untouched",
+                "portable phonyx.exe is locked ({error}); {} left untouched",
                 dist.display()
             );
             Ok(Portable::Beside(next))
@@ -532,15 +532,15 @@ fn nightly_stamp(since_epoch: u64) -> String {
 }
 
 /// `cargo xtask package` (stable) or `cargo xtask package --channel nightly` (a tester build: version
-/// `<app version>-nightly.<UTC stamp>`, written to `gravecord-dist/nightly`). Publishing the nightly is copying its
-/// `gravecord-setup.exe` and `update.json` to the `nightly` release of the update repository.
+/// `<app version>-nightly.<UTC stamp>`, written to `phonyx-dist/nightly`). Publishing the nightly is copying its
+/// `phonyx-setup.exe` and `update.json` to the `nightly` release of the update repository.
 pub fn run(repo: &Path, nightly: bool, allow_dirty: bool, zip: bool) -> Result<()> {
     // Before anything writes into the tree (the key source below): the tree must be the commit it says it is.
     let source = read_source(repo)?;
-    let skip_build = std::env::var_os("GRAVECORD_PACKAGE_SKIP_BUILD").is_some();
+    let skip_build = std::env::var_os("PHONYX_PACKAGE_SKIP_BUILD").is_some();
     if skip_build && !allow_dirty {
         bail!(
-            "GRAVECORD_PACKAGE_SKIP_BUILD reuses a build whose source cannot be checked: pass --allow-dirty for a local \
+            "PHONYX_PACKAGE_SKIP_BUILD reuses a build whose source cannot be checked: pass --allow-dirty for a local \
              test package"
         );
     }
@@ -568,8 +568,8 @@ pub fn run(repo: &Path, nightly: bool, allow_dirty: bool, zip: bool) -> Result<(
         )?;
     }
     let release = repo.join(TARGET_DIR).join("release");
-    let app_exe = release.join("gravecord.exe");
-    let stub_path = release.join("gravecord-setup.exe");
+    let app_exe = release.join("phonyx.exe");
+    let stub_path = release.join("phonyx-setup.exe");
     let assets = repo.join("app/assets");
     let dist = if nightly {
         dist_dir(repo).join("nightly")
@@ -594,7 +594,7 @@ pub fn run(repo: &Path, nightly: bool, allow_dirty: bool, zip: bool) -> Result<(
         if nightly { "nightly" } else { "stable" },
         &key,
     )?;
-    let setup = dist.join("gravecord-setup.exe");
+    let setup = dist.join("phonyx-setup.exe");
     // Installed 0.3.0 copies must accept it as an update before it replaces anything.
     let candidate = setup.with_extension("exe.check");
     std::fs::write(&candidate, &image)
@@ -615,16 +615,16 @@ pub fn run(repo: &Path, nightly: bool, allow_dirty: bool, zip: bool) -> Result<(
 
     if nightly {
         println!(
-            "publish: the `nightly` pre-release of the update repository, its name `{version}`, gravecord-setup.exe as \
+            "publish: the `nightly` pre-release of the update repository, its name `{version}`, phonyx-setup.exe as \
              its only file"
         );
     } else {
-        println!("publish: a release tagged v{version} with gravecord-setup.exe as its only file");
+        println!("publish: a release tagged v{version} with phonyx-setup.exe as its only file");
     }
 
     // The portable folder. The exe may be locked because it is running; the setup is written either way.
     match refresh_portable(&dist, &app_exe, &assets)? {
-        Portable::Refreshed => println!("portable: {}", dist.join("gravecord.exe").display()),
+        Portable::Refreshed => println!("portable: {}", dist.join("phonyx.exe").display()),
         Portable::Beside(next) => println!(
             "portable NOT refreshed: complete new build (exe and app\\assets) written to {}",
             next.display()
@@ -644,34 +644,34 @@ pub fn run(repo: &Path, nightly: bool, allow_dirty: bool, zip: bool) -> Result<(
     Ok(())
 }
 
-pub(crate) const PORTABLE_ZIP: &str = "gravecord-portable.zip";
+pub(crate) const PORTABLE_ZIP: &str = "phonyx-portable.zip";
 
 /// The text file at the top of the portable zip.
 fn portable_readme(version: &str) -> String {
     format!(
-        "gravecord {version}, portable build\r\n\
+        "phonyx {version}, portable build\r\n\
          \r\n\
-         Extract the gravecord folder anywhere you can write to and run gravecord.exe. Nothing is installed: no\r\n\
-         Start Menu entry, no Apps & features entry, no uninstaller. Settings are kept in %LOCALAPPDATA%\\gravecord\r\n\
+         Extract the phonyx folder anywhere you can write to and run phonyx.exe. Nothing is installed: no\r\n\
+         Start Menu entry, no Apps & features entry, no uninstaller. Settings are kept in %LOCALAPPDATA%\\phonyx\r\n\
          and the sign-in in Windows Credential Manager, the same places the installed app uses.\r\n\
          \r\n\
-         Updates: the portable build does not update itself. To update, download the new gravecord-portable.zip\r\n\
-         and replace this folder with the new one; your settings stay where they are. gravecord-setup.exe installs\r\n\
+         Updates: the portable build does not update itself. To update, download the new phonyx-portable.zip\r\n\
+         and replace this folder with the new one; your settings stay where they are. phonyx-setup.exe installs\r\n\
          a copy that updates itself instead.\r\n\
          \r\n\
-         Source and license (GPL-3.0-or-later): https://github.com/LoreanXavier/gravecord\r\n"
+         Source and license (GPL-3.0-or-later): https://github.com/7cf7231322/phonyx\r\n"
     )
 }
 
-/// `gravecord-portable.zip`: a `gravecord` folder holding `gravecord.exe`, `app/assets/**` and `README.txt`.
+/// `phonyx-portable.zip`: a `phonyx` folder holding `phonyx.exe`, `app/assets/**` and `README.txt`.
 fn portable_zip(app_exe: &Path, assets: &Path, version: &str) -> Result<Vec<u8>> {
     let mut entries = vec![crate::zip::Entry {
-        name: "gravecord/README.txt".into(),
+        name: "phonyx/README.txt".into(),
         data: portable_readme(version).into_bytes(),
     }];
     for entry in payload::collect(app_exe, assets)? {
         entries.push(crate::zip::Entry {
-            name: format!("gravecord/{}", entry.path),
+            name: format!("phonyx/{}", entry.path),
             data: entry.data,
         });
     }
@@ -764,7 +764,7 @@ mod tests {
         let stub = dc_release::authenticode::test_image(4096 + 3);
         let image = payload::append(&stub, &archive).unwrap();
         let signed = sign(&image, "0.3.1", "stable", &key).unwrap();
-        let setup = base.join("gravecord-setup.exe");
+        let setup = base.join("phonyx-setup.exe");
         std::fs::write(&setup, &signed).unwrap();
         let public = key.verifying_key().to_bytes();
         crate::legacy_v0_3_0::check(&setup, "0.3.1", &public).unwrap();
@@ -812,14 +812,14 @@ mod tests {
         let data = portable_zip(&exe, &assets, "0.3.1").unwrap();
         let text = String::from_utf8_lossy(&data);
         for name in [
-            "gravecord/README.txt",
-            "gravecord/gravecord.exe",
-            "gravecord/app/assets/icons/a.svg",
+            "phonyx/README.txt",
+            "phonyx/phonyx.exe",
+            "phonyx/app/assets/icons/a.svg",
         ] {
             assert!(text.contains(name), "{name}");
         }
         let readme = portable_readme("0.3.1");
-        assert!(readme.contains("gravecord 0.3.1"));
+        assert!(readme.contains("phonyx 0.3.1"));
         assert!(readme.contains("does not update itself"));
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -903,7 +903,7 @@ mod tests {
         let base = scratch("ok");
         let dist = base.join("dist");
         std::fs::create_dir_all(dist.join("app/assets")).unwrap();
-        std::fs::write(dist.join("gravecord.exe"), "exe-old").unwrap();
+        std::fs::write(dist.join("phonyx.exe"), "exe-old").unwrap();
         std::fs::write(dist.join("app/assets/stale.svg"), "x").unwrap();
         let (exe, assets) = source(&base, "new");
         assert_eq!(
@@ -911,7 +911,7 @@ mod tests {
             Portable::Refreshed
         );
         assert_eq!(
-            std::fs::read(dist.join("gravecord.exe")).unwrap(),
+            std::fs::read(dist.join("phonyx.exe")).unwrap(),
             b"exe-new"
         );
         assert_eq!(
@@ -928,22 +928,22 @@ mod tests {
         let base = scratch("locked");
         let dist = base.join("dist");
         std::fs::create_dir_all(dist.join("app/assets/icons")).unwrap();
-        std::fs::write(dist.join("gravecord.exe"), "exe-old").unwrap();
+        std::fs::write(dist.join("phonyx.exe"), "exe-old").unwrap();
         std::fs::write(dist.join("app/assets/icons/a.svg"), "asset-old").unwrap();
         let (exe, assets) = source(&base, "new");
         // Held open without sharing: replacing it fails, the way a running exe does.
         let held = std::fs::OpenOptions::new()
             .read(true)
             .share_mode(0)
-            .open(dist.join("gravecord.exe"))
+            .open(dist.join("phonyx.exe"))
             .unwrap();
         let outcome = refresh_portable(&dist, &exe, &assets).unwrap();
         drop(held);
-        let next = dist.join("gravecord-next");
+        let next = dist.join("phonyx-next");
         assert_eq!(outcome, Portable::Beside(next.clone()));
         // The old folder is exactly as it was: old exe, old assets.
         assert_eq!(
-            std::fs::read(dist.join("gravecord.exe")).unwrap(),
+            std::fs::read(dist.join("phonyx.exe")).unwrap(),
             b"exe-old"
         );
         assert_eq!(
@@ -952,14 +952,14 @@ mod tests {
         );
         // The new folder is complete and consistent.
         assert_eq!(
-            std::fs::read(next.join("gravecord.exe")).unwrap(),
+            std::fs::read(next.join("phonyx.exe")).unwrap(),
             b"exe-new"
         );
         assert_eq!(
             std::fs::read(next.join("app/assets/icons/a.svg")).unwrap(),
             b"asset-new"
         );
-        assert!(!dist.join("gravecord.exe.tmp").exists());
+        assert!(!dist.join("phonyx.exe.tmp").exists());
         let _ = std::fs::remove_dir_all(&base);
     }
 }

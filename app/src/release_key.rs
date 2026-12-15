@@ -1,5 +1,5 @@
 //! The release public key: the Ed25519 key `cargo xtask package` signs every setup with (`xtask/src/package.rs`).
-//! Written by that command from the key in `%USERPROFILE%\gravecord-release-keys`; the updater refuses any setup
+//! Written by that command from the key in `%USERPROFILE%\phonyx-release-keys`; the updater refuses any setup
 //! whose signed update manifest this key does not verify (`updater::verify_signed`).
 
 pub const PUBLIC_KEY: [u8; 32] = [

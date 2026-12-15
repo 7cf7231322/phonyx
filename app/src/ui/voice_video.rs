@@ -69,7 +69,7 @@ fn synthetic_spec(text: &str) -> Option<(u32, u32, u32, u64)> {
 }
 
 /// Whether the capture build was told to leave a new picture's frame to the view's notify and to trim under a shown
-/// picture, as before each picture woke its window (`GRAVECORD_PERF_LEGACY=stream-wake`).
+/// picture, as before each picture woke its window (`PHONYX_PERF_LEGACY=stream-wake`).
 fn stream_wake_legacy() -> bool {
     #[cfg(feature = "capture")]
     {
@@ -508,10 +508,10 @@ pub(crate) fn nv12_source(picture: Arc<dc_media::Picture>) -> gpui::Nv12Source {
 }
 
 /// Whether the call view draws decoded NV12 pictures on the GPU, which converts and scales them as it draws, rather
-/// than converting each to BGRA on the CPU first. `GRAVECORD_VIDEO_RGB` keeps the CPU path (for comparisons).
+/// than converting each to BGRA on the CPU first. `PHONYX_VIDEO_RGB` keeps the CPU path (for comparisons).
 pub(crate) fn gpu_video() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| cfg!(windows) && std::env::var_os("GRAVECORD_VIDEO_RGB").is_none())
+    *ON.get_or_init(|| cfg!(windows) && std::env::var_os("PHONYX_VIDEO_RGB").is_none())
 }
 
 /// A picture the GPU path takes: NV12 of even sizes, which every hardware decode is.
@@ -2399,9 +2399,9 @@ impl Root {
         if self.others_present() && !with_others {
             return "refused: someone else is in the channel";
         }
-        // `GRAVECORD_SYNTH_STREAM=<width>x<height>@<fps>:<seconds>` (a live measurement in the fixture channel): the same
+        // `PHONYX_SYNTH_STREAM=<width>x<height>@<fps>:<seconds>` (a live measurement in the fixture channel): the same
         // pattern at a real share's size and rate, for that long.
-        let asked = std::env::var("GRAVECORD_SYNTH_STREAM")
+        let asked = std::env::var("PHONYX_SYNTH_STREAM")
             .ok()
             .and_then(|text| synthetic_spec(&text));
         let (width, height, fps, bitrate) = match asked {

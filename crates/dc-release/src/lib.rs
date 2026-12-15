@@ -143,7 +143,7 @@ pub fn append(body: &[u8], manifest: &[u8], signature: &[u8; SIGNATURE_LEN]) -> 
     Ok(out)
 }
 
-/// Deterministic Windows named kernel event names shared by the installer (`dc-setup`) and the app (`gravecord`)
+/// Deterministic Windows named kernel event names shared by the installer (`dc-setup`) and the app (`phonyx`)
 /// for `install_dir`: `(active, show)`. Holding `active` marks an update in progress (the OS releases it automatically
 /// if the installer terminates via End Task); signalling `show` brings the live updater window to the foreground.
 pub fn setup_event_names(install_dir: &std::path::Path) -> (String, String) {
@@ -166,8 +166,8 @@ pub fn setup_event_names(install_dir: &std::path::Path) -> (String, String) {
         let _ = write!(hex, "{byte:02x}");
     }
     (
-        format!("Local\\gravecord.setup.{hex}.active"),
-        format!("Local\\gravecord.setup.{hex}.show"),
+        format!("Local\\phonyx.setup.{hex}.active"),
+        format!("Local\\phonyx.setup.{hex}.show"),
     )
 }
 
@@ -178,16 +178,16 @@ mod tests {
     #[test]
     fn setup_event_names_normalize_windows_paths_and_separate_dirs() {
         let a = setup_event_names(std::path::Path::new(
-            r"\\?\C:\Users\Test\AppData\Local\Programs\gravecord\",
+            r"\\?\C:\Users\Test\AppData\Local\Programs\phonyx\",
         ));
         let b = setup_event_names(std::path::Path::new(
-            "c:/users/test/appdata/local/programs/gravecord",
+            "c:/users/test/appdata/local/programs/phonyx",
         ));
-        let c = setup_event_names(std::path::Path::new(r"C:\Users\Other\gravecord"));
+        let c = setup_event_names(std::path::Path::new(r"C:\Users\Other\phonyx"));
         assert_eq!(a, b);
         assert_ne!(a.0, a.1);
         assert_ne!(a.0, c.0);
-        assert!(a.0.starts_with("Local\\gravecord.setup."));
+        assert!(a.0.starts_with("Local\\phonyx.setup."));
         assert!(a.0.ends_with(".active"));
         assert!(a.1.ends_with(".show"));
     }

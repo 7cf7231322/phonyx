@@ -183,7 +183,7 @@ pub(super) fn export_file_name(name: Option<&str>, created_at_ms: u64, extension
 /// A new, empty folder for one export's rendered file, which moves to the chosen path once the dialog answers.
 fn export_scratch_folder() -> PathBuf {
     std::env::temp_dir()
-        .join("gravecord-clip-export")
+        .join("phonyx-clip-export")
         .join(uuid::Uuid::new_v4().simple().to_string())
 }
 
@@ -598,7 +598,7 @@ pub(in crate::ui) struct ShareClip {
 
 /// Where a shared clip is written before it is uploaded.
 fn share_folder() -> PathBuf {
-    std::env::temp_dir().join("gravecord-clip-share")
+    std::env::temp_dir().join("phonyx-clip-share")
 }
 
 impl Root {

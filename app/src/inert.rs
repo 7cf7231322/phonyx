@@ -1,4 +1,4 @@
-//! Inert mode (`GRAVECORD_INERT=1`, capture feature only): the app can look and read but cannot act on the outside
+//! Inert mode (`PHONYX_INERT=1`, capture feature only): the app can look and read but cannot act on the outside
 //! world. Requests from the UI are default-denied in `net.rs`; gpui skips the system effects (clipboard, browser,
 //! file dialogs, quit, window close and minimise); capture devices, log out and the like call `skip` here.
 //! Every refusal or skip is logged as `inert: ...` and counted, so the crawler counts the control as wired.
@@ -12,7 +12,7 @@ static LINES: Mutex<Vec<String>> = Mutex::new(Vec::new());
 
 /// Whether this run is inert. Always false without the capture feature.
 pub fn on() -> bool {
-    cfg!(feature = "capture") && std::env::var("GRAVECORD_INERT").as_deref() == Ok("1")
+    cfg!(feature = "capture") && std::env::var("PHONYX_INERT").as_deref() == Ok("1")
 }
 
 /// Turns the mode on in gpui too. Called once at start.

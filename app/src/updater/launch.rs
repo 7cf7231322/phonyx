@@ -12,7 +12,7 @@
 //! - Otherwise the feed is asked, the way the hourly check asks it ([`super::refresh`], so every rule of the updater
 //!   holds). The official host waits for its check without a deadline unless `DESKTOP_TTI_UPDATE_CHECK_DEADLINE_MS`
 //!   names one (default 0; then `manifest_timeout_ms` is 15 s) and retries a failure after 2 to 15 s (`updateBackoff`).
-//!   gravecord gives the check [`CHECK_DEADLINE`] from the start of the process instead and then opens normally: an
+//!   phonyx gives the check [`CHECK_DEADLINE`] from the start of the process instead and then opens normally: an
 //!   offline or slow network costs that at most, and the hourly check carries on as before. Once an update is offered
 //!   the deadline no longer applies and the splash ([`crate::ui::update_splash`]) shows the download.
 //!
@@ -794,11 +794,11 @@ pub fn begin(started: Instant, primary: bool, carried: Carried) -> Start {
     }
 }
 
-/// Capture builds only: with `GRAVECORD_SCRIPTED_LAUNCH_UPDATE` set, the start behaves as if an update were offered:
+/// Capture builds only: with `PHONYX_SCRIPTED_LAUNCH_UPDATE` set, the start behaves as if an update were offered:
 /// the splash shows a download that never touches the network, then the main window opens. Nothing is installed.
 #[cfg(feature = "capture")]
 pub fn scripted() -> Option<Start> {
-    let script = std::env::var_os("GRAVECORD_SCRIPTED_LAUNCH_UPDATE")?;
+    let script = std::env::var_os("PHONYX_SCRIPTED_LAUNCH_UPDATE")?;
     // `handover`: as if a staged setup had just been started (none is): the splash holds, then the app quits.
     if script == "handover" {
         tracing::info!(

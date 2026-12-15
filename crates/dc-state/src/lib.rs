@@ -6597,7 +6597,7 @@ mod tests {
             "user": {"id": "10", "username": "me", "global_name": null, "avatar": null, "discriminator": "0"},
             "guilds": [
                 {"id": "1", "joined_at": "2026-01-01T00:00:00+00:00", "properties": {"name": "Old Guild", "icon": "abc"}, "channels": []},
-                {"id": "2", "joined_at": "2026-06-01T00:00:00+00:00", "properties": {"name": "gravecord fixture", "icon": null}, "channels": [
+                {"id": "2", "joined_at": "2026-06-01T00:00:00+00:00", "properties": {"name": "phonyx fixture", "icon": null}, "channels": [
                     {"id": "20", "type": 4, "name": "Text Channels", "position": 0, "parent_id": null},
                     {"id": "21", "type": 4, "name": "Voice Channels", "position": 1, "parent_id": null},
                     {"id": "22", "type": 2, "name": "General", "position": 0, "parent_id": "21"},
@@ -6617,7 +6617,7 @@ mod tests {
         let mut stores = Stores::default();
         stores.dispatch("READY", &ready());
         assert_eq!(stores.current_user.as_ref().unwrap().username, "me");
-        assert_eq!(stores.guilds[0].name, "gravecord fixture");
+        assert_eq!(stores.guilds[0].name, "phonyx fixture");
         assert_eq!(stores.guilds[1].icon.as_deref(), Some("abc"));
     }
 

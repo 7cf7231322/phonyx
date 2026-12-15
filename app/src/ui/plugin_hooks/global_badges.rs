@@ -1155,7 +1155,7 @@ mod tests {
         let streamed = parse_bytes(&raw).expect("stream parse global badges");
         assert_eq!(streamed.palette.len(), 2);
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-global-badges-test-{}",
+            "phonyx-global-badges-test-{}",
             std::process::id()
         ));
         let path = dir.join(DISK_FILE);

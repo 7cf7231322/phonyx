@@ -163,7 +163,7 @@ pub(super) fn touch_gif_search_key(key: &str) {
 }
 
 /// Whether drawn pictures give up their encoded bytes once the atlas holds them (a perf run can measure without it:
-/// `GRAVECORD_PERF_LEGACY=thin`).
+/// `PHONYX_PERF_LEGACY=thin`).
 fn thins_drawn() -> bool {
     #[cfg(feature = "capture")]
     if crate::perf::legacy("thin") {

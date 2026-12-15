@@ -79,7 +79,7 @@ impl Shell {
             cx,
         );
         // Closing the window hides it to the tray while a tray shows the icon and "Minimize Discord to System Tray" is
-        // on: from the desktop's close button and from gravecord's own. Wayland lets no app unmap its window, so it is
+        // on: from the desktop's close button and from phonyx's own. Wayland lets no app unmap its window, so it is
         // minimized; the icon brings it back.
         #[cfg(target_os = "linux")]
         {
@@ -229,13 +229,13 @@ impl Shell {
             .unwrap_or_default();
         // With nothing kept from the last run there is nothing true to draw before READY: the connecting screen
         // covers the window as the official's does (module 596339 `NU`), its spinner read or fetched off the UI thread.
-        // Capture builds: `GRAVECORD_NO_CONNECTING=1` starts as the build before the connecting screen did (a recording
-        // run keeps the screen's work out of the server times it records), `GRAVECORD_NO_SPINNER=1` shows the screen
+        // Capture builds: `PHONYX_NO_CONNECTING=1` starts as the build before the connecting screen did (a recording
+        // run keeps the screen's work out of the server times it records), `PHONYX_NO_SPINNER=1` shows the screen
         // without fetching and decoding its clip.
         let switch =
             |name: &str| cfg!(feature = "capture") && std::env::var(name).as_deref() == Ok("1");
-        let connecting = cached.is_none() && !switch("GRAVECORD_NO_CONNECTING");
-        if connecting && !switch("GRAVECORD_NO_SPINNER") {
+        let connecting = cached.is_none() && !switch("PHONYX_NO_CONNECTING");
+        if connecting && !switch("PHONYX_NO_SPINNER") {
             let spinner_tx = hook_tx.clone();
             self.handle.spawn(async move {
                 let Ok(client) = dc_http::Client::new(Token::new(""), Identity::new()) else {

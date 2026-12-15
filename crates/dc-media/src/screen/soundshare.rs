@@ -47,7 +47,7 @@ pub(super) fn frame_target(
 pub(crate) enum Access {
     /// Opened and queried like any other process of this user.
     Normal,
-    /// Runs elevated while gravecord does not (a game started as administrator, or by an elevated launcher).
+    /// Runs elevated while phonyx does not (a game started as administrator, or by an elevated launcher).
     Elevated,
     /// Cannot even be queried: a protected process (an anti-cheat) or one of another user or a higher integrity.
     Denied,
@@ -307,7 +307,7 @@ mod tests {
             super::super::audio::AudioCapture::start_process_through_audioses(owner.id(), hear)
                 .expect("the audioses export captures the window's process")
         } else {
-            // The share's own start: the window's process tree, no pump for gravecord's media, no fallback.
+            // The share's own start: the window's process tree, no pump for phonyx's media, no fallback.
             let audio =
                 super::super::worker::start_audio(super::super::SourceId::Window(hwnd), hear);
             assert!(audio.pump.is_none() && !audio.failed);

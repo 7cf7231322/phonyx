@@ -1217,7 +1217,7 @@ mod tests {
         let raw = serde_json::to_vec(&json!({ "avatars": remote, "meta": 123 })).unwrap();
         let streamed = parse_remote_bytes(&raw).expect("stream parse userpfp");
         let dir =
-            std::env::temp_dir().join(format!("gravecord-userpfp-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("phonyx-userpfp-test-{}", std::process::id()));
         let path = dir.join(DISK_FILE);
         let disk = DiskUrls::write_from(&path, "https://src.example/data.json", &streamed, 1)
             .expect("write userpfp.v1.bin");

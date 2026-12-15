@@ -300,7 +300,7 @@ pub(crate) fn start(window: AnyWindowHandle, cx: &mut App) {
             let health = gpui_platform::render_health();
             let state = cx.update(|cx| window_state(window, cx));
             if let Some(warning) = watchdog.look(Instant::now(), &health, state) {
-                tracing::warn!(target: "gravecord::health", "{warning}");
+                tracing::warn!(target: "phonyx::health", "{warning}");
             }
             looks += 1;
             if !looks.is_multiple_of(LINE_EVERY) {
@@ -313,7 +313,7 @@ pub(crate) fn start(window: AnyWindowHandle, cx: &mut App) {
             let dispatches = crate::net::GATEWAY_DISPATCHES.load(Ordering::Relaxed);
             let state = state.unwrap_or_default();
             tracing::debug!(
-                target: "gravecord::health",
+                target: "phonyx::health",
                 "health: frames requested={} drawn={} presented={} failed={} in the last minute; \
                  window focused={} visible={} minimized={} occluded={} pending_frame={}; \
                  private={} MiB threads={} handles={} gdi={} user={}; gateway {} dispatches={}; uptime={}s; {}",
@@ -366,7 +366,7 @@ fn spawn_ui_watch(started: Instant) {
                 }
                 warned_at = Some(Instant::now());
                 tracing::warn!(
-                    target: "gravecord::health",
+                    target: "phonyx::health",
                     "the UI thread has not run its health task for {:.0}s; {}",
                     stuck.as_secs_f32(),
                     describe(&gpui_platform::render_health())

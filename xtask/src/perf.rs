@@ -10,7 +10,7 @@
 //! focused, unfocused, under off-screen gateway events and minimised, with threads and memory by holder). The report goes
 //! to `design/perf/<label>.md`.
 //!
-//! `latency` runs two processes with the latency spans on (`GRAVECORD_LATENCY=1`, `app/src/latency.rs`) and a picture
+//! `latency` runs two processes with the latency spans on (`PHONYX_LATENCY=1`, `app/src/latency.rs`) and a picture
 //! cache of their own: `cold` starts with an empty one, `warm` with what `cold` left. Each opens DMs and server channels,
 //! the clip editor on the clips of `--clips <folder>` (copied, so the originals are never written), and reports the
 //! percentiles of the time to paint of pictures (by source and kind), openings, the clip editor's stages, frames and the
@@ -511,9 +511,9 @@ fn script(options: &Options) -> String {
     if options.scenario == "prof" {
         return prof_script(options);
     }
-    // `probe`: the steps of `GRAVECORD_PERF_STEPS`, for a one-off question.
+    // `probe`: the steps of `PHONYX_PERF_STEPS`, for a one-off question.
     if options.scenario == "probe" {
-        return std::env::var("GRAVECORD_PERF_STEPS").unwrap_or_default();
+        return std::env::var("PHONYX_PERF_STEPS").unwrap_or_default();
     }
     if options.scenario == "states" {
         return states_script(options);
@@ -631,9 +631,9 @@ fn wait_quiet() -> bool {
 }
 
 /// How long to wait before the next signed-in launch: what is left of the gap since the last one.
-/// How long to wait before the next signed-in launch (`GRAVECORD_PERF_GAP_SECS`, default 60); `plugins_off.rs` too.
+/// How long to wait before the next signed-in launch (`PHONYX_PERF_GAP_SECS`, default 60); `plugins_off.rs` too.
 pub(crate) fn launch_gap(last: Option<Instant>) -> Option<Duration> {
-    let gap = std::env::var("GRAVECORD_PERF_GAP_SECS")
+    let gap = std::env::var("PHONYX_PERF_GAP_SECS")
         .ok()
         .and_then(|value| value.parse().ok())
         .unwrap_or(60);
@@ -648,7 +648,7 @@ fn build(repo: &Path, release: bool) -> Result<PathBuf> {
     command.args([
         "build",
         "-p",
-        "gravecord",
+        "phonyx",
         "--features",
         "capture",
         "--quiet",
@@ -661,14 +661,14 @@ fn build(repo: &Path, release: bool) -> Result<PathBuf> {
     }
     let status = command.current_dir(repo).status()?;
     if !status.success() {
-        bail!("gravecord did not build");
+        bail!("phonyx did not build");
     }
     Ok(exe_of(repo, release))
 }
 
 /// A folder of the `latency` scenario's, outside the repository: its picture cache or its copies of the clips.
 fn latency_dir(label: &str, what: &str) -> PathBuf {
-    std::env::temp_dir().join(format!("gravecord-latency-{label}-{what}"))
+    std::env::temp_dir().join(format!("phonyx-latency-{label}-{what}"))
 }
 
 fn exe_of(repo: &Path, release: bool) -> PathBuf {
@@ -676,7 +676,7 @@ fn exe_of(repo: &Path, release: bool) -> PathBuf {
     std::env::var_os("CARGO_TARGET_DIR")
         .map_or_else(|| repo.join("target"), PathBuf::from)
         .join(if release { "release" } else { "debug" })
-        .join("gravecord.exe")
+        .join("phonyx.exe")
 }
 
 fn kill(pid: u32) {
@@ -1033,11 +1033,11 @@ pub fn run(repo: &Path, args: &[&str]) -> Result<()> {
         fs::create_dir_all(folder)?;
         // SAFETY: no other thread of this process exists yet, or reads the environment.
         unsafe {
-            std::env::set_var("GRAVECORD_RECORD", folder);
+            std::env::set_var("PHONYX_RECORD", folder);
             // The server times of the recording must not carry the connecting screen's own work, unless the run says
-            // otherwise (`GRAVECORD_NO_CONNECTING=0`: a live check of the start as it ships).
-            if std::env::var_os("GRAVECORD_NO_CONNECTING").is_none() {
-                std::env::set_var("GRAVECORD_NO_CONNECTING", "1");
+            // otherwise (`PHONYX_NO_CONNECTING=0`: a live check of the start as it ships).
+            if std::env::var_os("PHONYX_NO_CONNECTING").is_none() {
+                std::env::set_var("PHONYX_NO_CONNECTING", "1");
             }
         }
     }
@@ -1063,9 +1063,9 @@ pub fn run(repo: &Path, args: &[&str]) -> Result<()> {
             fs::create_dir_all(&cache)?;
             // SAFETY: no other thread of this process reads the environment.
             unsafe {
-                std::env::set_var("GRAVECORD_LATENCY", "1");
-                std::env::set_var("GRAVECORD_CACHE", "1");
-                std::env::set_var("GRAVECORD_CACHE_DIR", &cache);
+                std::env::set_var("PHONYX_LATENCY", "1");
+                std::env::set_var("PHONYX_CACHE", "1");
+                std::env::set_var("PHONYX_CACHE_DIR", &cache);
             }
         }
         for (name, script) in &scripts {
@@ -1091,15 +1091,15 @@ pub fn run(repo: &Path, args: &[&str]) -> Result<()> {
                 )?;
                 // SAFETY: the replay servers' threads never read the environment.
                 unsafe {
-                    std::env::set_var("GRAVECORD_REPLAY", &server.url);
+                    std::env::set_var("PHONYX_REPLAY", &server.url);
                     std::env::set_var(
-                        "GRAVECORD_REPLAY_ACCOUNT",
+                        "PHONYX_REPLAY_ACCOUNT",
                         server.account.as_deref().unwrap_or("0"),
                     );
                 }
             } else {
                 // Every run signs the fixture account in, and Discord flags an account after bursts of logins, so
-                // launches are spaced (`GRAVECORD_PERF_GAP_SECS`, default 60).
+                // launches are spaced (`PHONYX_PERF_GAP_SECS`, default 60).
                 if let Some(gap) = launch_gap(last_launch) {
                     sleep(gap);
                 }
@@ -1204,7 +1204,7 @@ mod tests {
         let log = "latency cold.image.network.all: n=40 p50_ms=120.0 p90_ms=310.5 p99_ms=800.0 max_ms=900.0\n\
                    latency warm.wait.image: late=3 late_pct=7.5 n=40 p50_ms=9.0 p90_ms=20.0 p99_ms=30.0 max_ms=31.0\n\
                    latency image seq=4 kind=avatar source=network total_ms=12.0\n\
-                   latency off: set GRAVECORD_LATENCY=1\n";
+                   latency off: set PHONYX_LATENCY=1\n";
         let out = metrics(log);
         assert_eq!(out["latency.cold.image.network.all.p90_ms"], 310.5);
         assert_eq!(out["latency.warm.wait.image.late_pct"], 7.5);

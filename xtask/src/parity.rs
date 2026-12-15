@@ -1,4 +1,4 @@
-//! `cargo xtask parity [--screen X] [--variant V]`: renders gravecord on the hidden desktop and diffs it against a golden.
+//! `cargo xtask parity [--screen X] [--variant V]`: renders phonyx on the hidden desktop and diffs it against a golden.
 //!
 //! The run is answered by a local replay of a recorded session (`replay.rs`), inert and without settings writes, so
 //! the content cannot drift and nothing reaches Discord. `--live` uses the stored test login instead, and stops with an
@@ -119,11 +119,11 @@ fn diff_image(ours: &RgbaImage, golden: &RgbaImage) -> RgbaImage {
 
 /// The name of a run's own copy of the app.
 fn is_run_copy(name: &str) -> bool {
-    name.starts_with("gravecord-run-") && name.ends_with(".exe")
+    name.starts_with("phonyx-run-") && name.ends_with(".exe")
 }
 
 /// Each run starts its own copy of the built app, beside it. A running app holds its file, so an app that is still
-/// running, or stuck, would otherwise stop the next build from replacing `gravecord.exe` for every other run. Copies
+/// running, or stuck, would otherwise stop the next build from replacing `phonyx.exe` for every other run. Copies
 /// of finished runs are removed here; one that is still running cannot be, and is left for a later run.
 pub(crate) fn run_copy(built: &Path) -> Result<PathBuf> {
     let dir = built.parent().context("the built app has no folder")?;
@@ -137,7 +137,7 @@ pub(crate) fn run_copy(built: &Path) -> Result<PathBuf> {
     let stamp = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)?
         .as_millis();
-    let copy = dir.join(format!("gravecord-run-{}-{stamp}.exe", std::process::id()));
+    let copy = dir.join(format!("phonyx-run-{}-{stamp}.exe", std::process::id()));
     // Another build may be writing the file at this moment: try again shortly.
     let mut tries = 0;
     loop {
@@ -188,17 +188,17 @@ enum Route {
     Live(PathBuf),
 }
 
-/// The recording a replayed run uses when none is named: `GRAVECORD_PARITY_REPLAY`, `GRAVECORD_DRIFT_REPLAY`, else
-/// `%USERPROFILE%\gravecord-replay\live-1118` when it exists.
+/// The recording a replayed run uses when none is named: `PHONYX_PARITY_REPLAY`, `PHONYX_DRIFT_REPLAY`, else
+/// `%USERPROFILE%\phonyx-replay\live-1118` when it exists.
 fn default_replay() -> Option<PathBuf> {
-    for key in ["GRAVECORD_PARITY_REPLAY", "GRAVECORD_DRIFT_REPLAY"] {
+    for key in ["PHONYX_PARITY_REPLAY", "PHONYX_DRIFT_REPLAY"] {
         if let Some(dir) = std::env::var_os(key).filter(|dir| !dir.is_empty()) {
             return Some(PathBuf::from(dir));
         }
     }
     let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"))?;
     let dir = PathBuf::from(home)
-        .join("gravecord-replay")
+        .join("phonyx-replay")
         .join("live-1118");
     dir.exists().then_some(dir)
 }
@@ -266,7 +266,7 @@ fn build(repo: &Path) -> Result<()> {
         .args([
             "build",
             "-p",
-            "gravecord",
+            "phonyx",
             "--features",
             "capture",
             "--quiet",
@@ -274,7 +274,7 @@ fn build(repo: &Path) -> Result<()> {
         .current_dir(repo)
         .status()?;
     if !status.success() {
-        bail!("gravecord did not build");
+        bail!("phonyx did not build");
     }
     Ok(())
 }
@@ -287,10 +287,10 @@ fn render(repo: &Path, route: &Route, out: &Path, final_png: &Path, script: &str
         let _ = fs::remove_file(path.with_extension("layout.json"));
         let _ = fs::remove_file(path.with_extension("scene.json"));
     }
-    let built = target_dir(repo).join("debug").join("gravecord.exe");
+    let built = target_dir(repo).join("debug").join("phonyx.exe");
     if !built.exists() {
         bail!(
-            "{} is missing: build it with `cargo build -p gravecord --features capture`",
+            "{} is missing: build it with `cargo build -p phonyx --features capture`",
             built.display()
         );
     }
@@ -301,11 +301,11 @@ fn render(repo: &Path, route: &Route, out: &Path, final_png: &Path, script: &str
     // The child inherits this process's environment (`headless::spawn` passes none of its own).
     // SAFETY: xtask is single-threaded here; the replay server's threads never read the environment.
     unsafe {
-        std::env::set_var("GRAVECORD_INERT", "1");
-        std::env::set_var("GRAVECORD_NO_SETTINGS_WRITE", "1");
-        std::env::set_var("GRAVECORD_CACHE_DIR", &cache);
-        std::env::remove_var("GRAVECORD_CACHE");
-        std::env::remove_var("GRAVECORD_STORED_LOGIN");
+        std::env::set_var("PHONYX_INERT", "1");
+        std::env::set_var("PHONYX_NO_SETTINGS_WRITE", "1");
+        std::env::set_var("PHONYX_CACHE_DIR", &cache);
+        std::env::remove_var("PHONYX_CACHE");
+        std::env::remove_var("PHONYX_STORED_LOGIN");
     }
     match route {
         Route::Replay(dir) => {
@@ -320,35 +320,35 @@ fn render(repo: &Path, route: &Route, out: &Path, final_png: &Path, script: &str
             )?;
             // SAFETY: as above.
             unsafe {
-                std::env::set_var("GRAVECORD_REPLAY", &server.url);
+                std::env::set_var("PHONYX_REPLAY", &server.url);
                 std::env::set_var(
-                    "GRAVECORD_REPLAY_ACCOUNT",
+                    "PHONYX_REPLAY_ACCOUNT",
                     server.account.as_deref().unwrap_or("0"),
                 );
-                std::env::remove_var("GRAVECORD_SECRETS");
+                std::env::remove_var("PHONYX_SECRETS");
             }
         }
         Route::Live(secrets) => {
             // SAFETY: as above.
             unsafe {
-                std::env::remove_var("GRAVECORD_REPLAY");
-                std::env::remove_var("GRAVECORD_REPLAY_ACCOUNT");
-                std::env::set_var("GRAVECORD_SECRETS", secrets);
+                std::env::remove_var("PHONYX_REPLAY");
+                std::env::remove_var("PHONYX_REPLAY_ACCOUNT");
+                std::env::set_var("PHONYX_SECRETS", secrets);
             }
         }
     }
     let args = vec![
         "--capture".to_owned(),
         final_png.display().to_string(),
-        // `GRAVECORD_SETTLE_MS` sets the wait after the script: the call view hides its controls two seconds after
+        // `PHONYX_SETTLE_MS` sets the wait after the script: the call view hides its controls two seconds after
         // the pointer stops, so its frames with the controls showing are taken sooner.
-        std::env::var("GRAVECORD_SETTLE_MS").unwrap_or_else(|_| "2000".to_owned()),
+        std::env::var("PHONYX_SETTLE_MS").unwrap_or_else(|_| "2000".to_owned()),
         "--script".to_owned(),
         script.to_owned(),
     ];
     let pid = headless::spawn(&exe, &args, repo)?;
-    // `GRAVECORD_RENDER_SECONDS`: a script that waits on a live call needs longer than the default.
-    let limit = std::env::var("GRAVECORD_RENDER_SECONDS")
+    // `PHONYX_RENDER_SECONDS`: a script that waits on a live call needs longer than the default.
+    let limit = std::env::var("PHONYX_RENDER_SECONDS")
         .ok()
         .and_then(|text| text.parse().ok())
         .map_or(RENDER_TIMEOUT, Duration::from_secs);
@@ -416,7 +416,7 @@ pub fn run(repo: &Path, args: &[&str]) -> Result<()> {
         )?)
     } else {
         Route::Replay(replay.or_else(default_replay).context(
-            "no recording to replay: pass --replay <folder> (made by `cargo xtask perf --record`), set GRAVECORD_PARITY_REPLAY, or pass --live",
+            "no recording to replay: pass --replay <folder> (made by `cargo xtask perf --record`), set PHONYX_PARITY_REPLAY, or pass --live",
         )?)
     };
 
@@ -568,9 +568,9 @@ pub(crate) fn map_for(maps: &Path, screen: &str, variant: &str) -> PathBuf {
 mod tests {
     #[test]
     fn only_a_runs_own_copy_is_swept() {
-        assert!(super::is_run_copy("gravecord-run-1234-1700000000000.exe"));
-        assert!(!super::is_run_copy("gravecord.exe"));
-        assert!(!super::is_run_copy("gravecord-run-1234.pdb"));
+        assert!(super::is_run_copy("phonyx-run-1234-1700000000000.exe"));
+        assert!(!super::is_run_copy("phonyx.exe"));
+        assert!(!super::is_run_copy("phonyx-run-1234.pdb"));
         assert!(!super::is_run_copy("xtask.exe"));
     }
 
@@ -578,7 +578,7 @@ mod tests {
 
     #[test]
     fn longest_variant_prefix_picks_the_map() {
-        let dir = std::env::temp_dir().join("gravecord-parity-maps");
+        let dir = std::env::temp_dir().join("phonyx-parity-maps");
         fs::create_dir_all(&dir).unwrap();
         fs::write(dir.join("friends-tab.json"), "{}").unwrap();
         fs::write(dir.join("friends-tab-add.json"), "{}").unwrap();

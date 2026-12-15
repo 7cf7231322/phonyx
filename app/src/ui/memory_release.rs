@@ -700,7 +700,7 @@ fn main_in_background_for(client_unfocused: bool, active: Option<u64>, overlay: 
     client_unfocused || (overlay != 0 && active == Some(overlay))
 }
 
-/// Whether the releases run (a perf run can measure without them: `GRAVECORD_PERF_LEGACY=release`).
+/// Whether the releases run (a perf run can measure without them: `PHONYX_PERF_LEGACY=release`).
 fn enabled() -> bool {
     #[cfg(feature = "capture")]
     if crate::perf::legacy("release") {
@@ -779,7 +779,7 @@ pub(crate) fn watch_pressure(
     if !enabled() {
         return;
     }
-    // A perf run on a busy machine can measure without the system's pressure: `GRAVECORD_PERF_LEGACY=pressure`.
+    // A perf run on a busy machine can measure without the system's pressure: `PHONYX_PERF_LEGACY=pressure`.
     #[cfg(feature = "capture")]
     if crate::perf::legacy("pressure") {
         return;

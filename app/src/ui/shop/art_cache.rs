@@ -489,7 +489,7 @@ mod tests {
     #[test]
     fn prune_dir_enforces_byte_cap_oldest_first() {
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-art-cache-test-{}-{}",
+            "phonyx-art-cache-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
@@ -517,7 +517,7 @@ mod tests {
     #[test]
     fn self_heals_flattened_animated_cache_entries_and_keeps_real_apng() {
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-art-cache-animated-test-{}-{}",
+            "phonyx-art-cache-animated-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
@@ -558,7 +558,7 @@ mod tests {
     #[test]
     fn a_copy_cut_short_is_never_written_and_one_already_on_disk_is_discarded() {
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-art-cache-cut-test-{}-{}",
+            "phonyx-art-cache-cut-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
@@ -600,7 +600,7 @@ mod tests {
     #[test]
     fn a_whole_picture_the_check_misjudges_is_kept_by_its_recorded_length() {
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-art-cache-length-test-{}-{}",
+            "phonyx-art-cache-length-test-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)
@@ -637,7 +637,7 @@ mod tests {
     #[test]
     fn lottie_still192_round_trips_and_discards_corrupt_files() {
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-art-cache-lottie-still-{}-{}",
+            "phonyx-art-cache-lottie-still-{}-{}",
             std::process::id(),
             SystemTime::now()
                 .duration_since(SystemTime::UNIX_EPOCH)

@@ -775,7 +775,7 @@ mod tests {
     #[test]
     fn standard_box_loop_lottie_renders_non_empty_rgba_frames() {
         let path = std::path::Path::new(
-            r"C:\Projects\gravecord\design\snapshot\TRAFFIC\gift-embed\standard-box-loop.lottiejson",
+            r"C:\Projects\phonyx\design\snapshot\TRAFFIC\gift-embed\standard-box-loop.lottiejson",
         );
         if !path.exists() {
             return;

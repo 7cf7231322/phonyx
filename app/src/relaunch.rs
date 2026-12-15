@@ -5,7 +5,7 @@ use std::ffi::OsString;
 use std::time::Duration;
 
 /// The environment variable that tells a relaunched copy which process to wait for.
-const WAIT_FOR_PID: &str = "GRAVECORD_RELAUNCH_AFTER";
+const WAIT_FOR_PID: &str = "PHONYX_RELAUNCH_AFTER";
 /// How long the new copy waits for the old one to exit before it carries on anyway.
 const WAIT_LIMIT: Duration = Duration::from_secs(15);
 

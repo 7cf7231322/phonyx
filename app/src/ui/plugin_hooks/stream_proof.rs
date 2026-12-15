@@ -31,6 +31,12 @@ pub(super) fn on_stream(active: bool) {
 }
 
 impl Root {
+    /// Whether StreamProof is hiding `message` right now. Anything else that would show its text, such as a hover
+    /// tooltip, has to stay quiet while this is true.
+    pub(in crate::ui) fn stream_proof_covers(&self, message: Id) -> bool {
+        on() && proof().covers(message)
+    }
+
     /// `content`, or the cover that stands in for it until it is clicked.
     pub(in crate::ui) fn stream_proof_cover(
         &self,

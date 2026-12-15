@@ -158,7 +158,7 @@ mod tests {
     fn our_own_windows_are_skipped() {
         let own = WindowInfo {
             pid: OWN,
-            ..window(2, "gravecord")
+            ..window(2, "phonyx")
         };
         assert!(!keep_window(&own, OWN));
     }

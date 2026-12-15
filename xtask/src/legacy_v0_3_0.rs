@@ -1,4 +1,4 @@
-//! The update check of gravecord 0.3.0, frozen: installs of 0.3.0 update by downloading the next setup and running
+//! The update check of phonyx 0.3.0, frozen: installs of 0.3.0 update by downloading the next setup and running
 //! this code over it, so every new setup has to pass it unchanged. Each block between `// v0.3.0 <path> begin` and
 //! `// v0.3.0 end` is the text of that file at tag `v0.3.0`, byte for byte (`the_frozen_blocks_are_the_tagged_text`
 //! compares them with git when the tag is there). Only the `use` lines and the module wrapper are new.
@@ -183,7 +183,7 @@ fn redirect_allowed(feed: &Url, target: &Url, policy: Policy) -> bool {
 
 // v0.3.0 app/src/updater.rs begin
 /// The release asset that is the setup file.
-pub const SETUP_ASSET: &str = "gravecord-setup.exe";
+pub const SETUP_ASSET: &str = "phonyx-setup.exe";
 
 /// An update the feed offers: a GitHub release as the REST API describes it (`GET /repos/{owner}/{repo}/releases/latest`
 /// or `/releases/tags/nightly`), reduced to its version and its setup asset.
@@ -358,7 +358,7 @@ fn release_answer(version: &str, setup: &[u8]) -> Vec<u8> {
         .iter()
         .map(|byte| format!("{byte:02x}"))
         .collect();
-    let base = format!("https://github.com/LoreanXavier/gravecord/releases/download/v{version}");
+    let base = format!("https://github.com/7cf7231322/phonyx/releases/download/v{version}");
     serde_json::to_vec(&serde_json::json!({
         "tag_name": format!("v{version}"),
         "name": version,
@@ -366,10 +366,10 @@ fn release_answer(version: &str, setup: &[u8]) -> Vec<u8> {
         "prerelease": version.contains('-'),
         "assets": [
             {
-                "name": "gravecord-portable.zip",
+                "name": "phonyx-portable.zip",
                 "size": 1,
                 "digest": format!("sha256:{}", "0".repeat(64)),
-                "browser_download_url": format!("{base}/gravecord-portable.zip"),
+                "browser_download_url": format!("{base}/phonyx-portable.zip"),
             },
             {
                 "name": SETUP_ASSET,
@@ -387,7 +387,7 @@ fn release_answer(version: &str, setup: &[u8]) -> Vec<u8> {
 pub fn check(path: &Path, version: &str, public_key: &[u8; 32]) -> Result<()> {
     let setup =
         std::fs::read(path).with_context(|| format!("could not read {}", path.display()))?;
-    let feed = Url::parse("https://api.github.com/repos/LoreanXavier/gravecord/releases/latest")?;
+    let feed = Url::parse("https://api.github.com/repos/7cf7231322/phonyx/releases/latest")?;
     let offer = Manifest::parse(&release_answer(version, &setup), &feed, Policy::STRICT)
         .context("0.3.0 does not read the release")?;
     anyhow::ensure!(

@@ -33,13 +33,13 @@ pub(crate) fn has_hidden_message(content: &str) -> bool {
 
 fn derive_keys(password: &str, nonce: &[u8; 8]) -> ([u8; 32], [u8; 32]) {
     let mut enc = Sha256::new();
-    enc.update(b"gravecord-ic-enc:");
+    enc.update(b"phonyx-ic-enc:");
     enc.update(nonce);
     enc.update(password.as_bytes());
     let enc_key: [u8; 32] = enc.finalize().into();
 
     let mut mac = Sha256::new();
-    mac.update(b"gravecord-ic-mac:");
+    mac.update(b"phonyx-ic-mac:");
     mac.update(nonce);
     mac.update(password.as_bytes());
     let mac_key: [u8; 32] = mac.finalize().into();

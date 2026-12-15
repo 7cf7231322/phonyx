@@ -48,7 +48,7 @@ pub(in crate::ui) fn nitro_ribbon_icon() -> Arc<gpui::Image> {
 /// no Entire Screen tab. The stream's sound is chosen per application in the options menu instead.
 const PORTAL_PICKER: bool = cfg!(target_os = "linux");
 /// Where the per-application sound choice is kept (not in the pinned client, which has none).
-const AUDIO_STORE_KEY: &str = "GravecordStreamAudio";
+const AUDIO_STORE_KEY: &str = "PhonyxStreamAudio";
 
 /// `getArticleURL(0x53d41ade17)` of the empty Devices tab.
 const DEVICES_HELP: &str = "https://support.discord.com/hc/en-us/articles/360040816151";
@@ -789,7 +789,7 @@ fn save_audio(selection: &screen::AudioSelection) {
 }
 
 /// Where the applications heard before are kept, newest first, so they can be set before they play again.
-const AUDIO_SEEN_KEY: &str = "GravecordStreamAudioSeen";
+const AUDIO_SEEN_KEY: &str = "PhonyxStreamAudioSeen";
 /// How many applications heard before are remembered.
 const AUDIO_SEEN_MAX: usize = 24;
 
@@ -951,7 +951,7 @@ fn list_sources() -> Vec<Source> {
     vec![
         Source {
             id: SourceId::Window(1),
-            name: "General | gravecord fixture - Discord".to_owned(),
+            name: "General | phonyx fixture - Discord".to_owned(),
             width: 1280,
             height: 720,
             refresh_hz: 60,
@@ -2399,7 +2399,7 @@ impl Root {
             .into_any_element()
     }
 
-    /// Stream Audio: share the sound or not, every app but gravecord or only some, and the apps playing now, each with
+    /// Stream Audio: share the sound or not, every app but phonyx or only some, and the apps playing now, each with
     /// a switch saying whether it is heard. Not in the pinned client, whose Linux build shares no application sound.
     fn stream_audio_panel(
         &self,

@@ -1,6 +1,6 @@
 # Privacy
 
-Phonyx est un fork de Gravecord 0.6.0 : cette page décrit ce que Phonyx envoie et garde, et reste en anglais comme le reste de la documentation du code.
+Phonyx est un fork de Phonyx 0.6.0 : cette page décrit ce que Phonyx envoie et garde, et reste en anglais comme le reste de la documentation du code.
 
 What Phonyx sends, where it sends it, and what it keeps on your PC. Everything here can be checked in the source
 code of this repository. If you find something this page does not mention, please open an issue.
@@ -128,7 +128,7 @@ Every plugin below is off by default and contacts nothing until you switch it on
 
 - Every other plugin either works inside the app or talks only to Discord, with ordinary Discord requests.
 - No plugin talks to a Vencord or Equicord account or cloud service.
-- With the master switch on the Gravecord settings page off, every plugin is off.
+- With the master switch on the Phonyx settings page off, every plugin is off.
 
 ## What Discord receives
 

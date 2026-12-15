@@ -92,7 +92,7 @@ pub struct Worker {
     state: Arc<State>,
     thread: Option<JoinHandle<()>>,
     _audio: Option<AudioCapture>,
-    /// Mixes gravecord's own media into `_audio`'s sound; dropped after it.
+    /// Mixes phonyx's own media into `_audio`'s sound; dropped after it.
     _app_audio: Option<super::app_audio::Pump>,
 }
 
@@ -401,7 +401,7 @@ fn source_process(source: super::SourceId) -> Option<u32> {
     }
 }
 
-/// A share's sound as it started: the capture, the pump mixing gravecord's own media into a whole-machine capture,
+/// A share's sound as it started: the capture, the pump mixing phonyx's own media into a whole-machine capture,
 /// and whether a capture was wanted and refused.
 pub(super) struct AudioStart {
     pub(super) capture: Option<AudioCapture>,
@@ -472,11 +472,11 @@ pub(super) fn start_audio(
     }
 }
 
-/// Whether a share's sound includes what gravecord plays itself (a video, a voice message, a UI sound; never the call
+/// Whether a share's sound includes what phonyx plays itself (a video, a voice message, a UI sound; never the call
 /// or the soundboard, which do not write it). The desktop client's whole-screen soundshare excludes only the process
 /// tree of its voice engine, so its browser-side media is heard (`discord_voice.node`: process loopback with
 /// `GetCurrentProcessId()` and mode 1, exclude, when the soundshare pid is 1). A shared window of another
-/// application captures only that application's tree, so nothing of gravecord's goes in. On Linux gravecord is
+/// application captures only that application's tree, so nothing of phonyx's goes in. On Linux phonyx is
 /// never captured from the system, so it is added when the application choice takes it.
 fn carries_app_audio(
     target: Option<u32>,
@@ -2016,10 +2016,10 @@ mod tests {
     }
 
     #[test]
-    fn only_a_share_that_excludes_gravecord_has_its_media_mixed_in() {
+    fn only_a_share_that_excludes_phonyx_has_its_media_mixed_in() {
         let system = AudioSelection::default();
-        let own = "gravecord";
-        // A display, or one of gravecord's own windows: the loopback leaves gravecord out, its media is added.
+        let own = "phonyx";
+        // A display, or one of phonyx's own windows: the loopback leaves phonyx out, its media is added.
         for window_pid in [None, Some(100)] {
             assert!(carries_app_audio(
                 soundshare_target(window_pid, 100),
@@ -2037,14 +2037,14 @@ mod tests {
             mode: AudioMode::Only,
             apps: vec!["firefox".into()],
         };
-        let without_gravecord = AudioSelection {
+        let without_phonyx = AudioSelection {
             mode: AudioMode::System,
             apps: vec![own.into()],
         };
         // On Linux the application choice decides; elsewhere the system cannot tell applications apart.
         let expected = !cfg!(target_os = "linux");
         assert_eq!(carries_app_audio(None, &only_firefox, own), expected);
-        assert_eq!(carries_app_audio(None, &without_gravecord, own), expected);
+        assert_eq!(carries_app_audio(None, &without_phonyx, own), expected);
         assert!(!own_binary().is_empty());
     }
 

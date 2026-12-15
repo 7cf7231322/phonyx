@@ -2,8 +2,8 @@
 //! picture and its sound over a paced connection.
 //!
 //! The bench is ignored by default. Run it with
-//! `GRAVECORD_VOD_BENCH_DIR=<folder of videos> cargo test -p gravecord vod_start_bench -- --ignored --nocapture`;
-//! `GRAVECORD_VOD_BENCH_RATES` (MB/s, default `1,5,25`) and `GRAVECORD_VOD_BENCH_MODES` (`range`, `norange`; default
+//! `PHONYX_VOD_BENCH_DIR=<folder of videos> cargo test -p phonyx vod_start_bench -- --ignored --nocapture`;
+//! `PHONYX_VOD_BENCH_RATES` (MB/s, default `1,5,25`) and `PHONYX_VOD_BENCH_MODES` (`range`, `norange`; default
 //! both) choose the cases.
 
 use super::*;
@@ -177,18 +177,18 @@ fn opt(value: Option<f64>) -> String {
 }
 
 #[test]
-#[ignore = "times real files over a paced local server; set GRAVECORD_VOD_BENCH_DIR"]
+#[ignore = "times real files over a paced local server; set PHONYX_VOD_BENCH_DIR"]
 fn vod_start_bench() {
-    let Some(dir) = std::env::var_os("GRAVECORD_VOD_BENCH_DIR").map(PathBuf::from) else {
-        eprintln!("GRAVECORD_VOD_BENCH_DIR is not set");
+    let Some(dir) = std::env::var_os("PHONYX_VOD_BENCH_DIR").map(PathBuf::from) else {
+        eprintln!("PHONYX_VOD_BENCH_DIR is not set");
         return;
     };
-    let rates: Vec<f64> = std::env::var("GRAVECORD_VOD_BENCH_RATES")
+    let rates: Vec<f64> = std::env::var("PHONYX_VOD_BENCH_RATES")
         .unwrap_or_else(|_| "1,5,25".to_owned())
         .split(',')
         .filter_map(|rate| rate.trim().parse().ok())
         .collect();
-    let modes: Vec<String> = std::env::var("GRAVECORD_VOD_BENCH_MODES")
+    let modes: Vec<String> = std::env::var("PHONYX_VOD_BENCH_MODES")
         .unwrap_or_else(|_| "range,norange".to_owned())
         .split(',')
         .map(|mode| mode.trim().to_owned())

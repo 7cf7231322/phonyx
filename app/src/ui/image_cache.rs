@@ -496,7 +496,7 @@ thread_local! {
 }
 
 /// Whether the pictures' pixels are let go once the atlas holds them (a perf run can measure without it:
-/// `GRAVECORD_PERF_LEGACY=hollow`).
+/// `PHONYX_PERF_LEGACY=hollow`).
 fn releases_pixels() -> bool {
     #[cfg(feature = "capture")]
     if crate::perf::legacy("hollow") {

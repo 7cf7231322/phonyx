@@ -112,12 +112,12 @@ pub(super) enum Page {
     /// Not in the pinned client for an account that is not a developer: the Experiments plugin's page
     /// (`plugin_hooks/experiments.rs`).
     Experiments,
-    /// The Gravecord group (`mods.rs`): built-in plugins, not in the pinned client.
+    /// The Phonyx group (`mods.rs`): built-in plugins, not in the pinned client.
     Mods,
     Plugins,
     Themes,
     Backup,
-    /// The Gravecord group (`tester.rs`): the updater and bug reports, not in the pinned client.
+    /// The Phonyx group (`tester.rs`): the updater and bug reports, not in the pinned client.
     Updates,
     ReportBug,
 }
@@ -248,11 +248,11 @@ const SECTIONS: &[(Option<&str>, &[Entry])] = &[
     ),
 ];
 
-/// The Gravecord group: built-in plugins (`mods.rs`, `crate::plugins`), the updater and bug reports (`tester.rs`),
+/// The Phonyx group: built-in plugins (`mods.rs`, `crate::plugins`), the updater and bug reports (`tester.rs`),
 /// which the pinned client does not have. It goes after
 /// the official groups and before Developer and Log Out, so the official entries keep their places; its labels are
 /// not official messages, so it stays out of `SECTIONS`.
-const GRAVECORD_SECTION: (Option<&str>, &[Entry]) = (
+const PHONYX_SECTION: (Option<&str>, &[Entry]) = (
     Some("Phonyx"),
     &[
         entry(Page::Mods, "Phonyx", "mods"),
@@ -271,13 +271,13 @@ const STAFF_SECTION: (Option<&str>, &[Entry]) = (
     &[entry(Page::Experiments, "Experiments", "experiments")],
 );
 
-/// The sidebar's groups: the official ones with the Gravecord group before the last.
+/// The sidebar's groups: the official ones with the Phonyx group before the last.
 fn sections() -> impl Iterator<Item = &'static (Option<&'static str>, &'static [Entry])> {
     let (head, tail) = SECTIONS.split_at(SECTIONS.len() - 1);
     head.iter()
         // Not in the pinned client: Experiments (`plugin_hooks/experiments.rs`).
         .chain(super::plugin_hooks::experiments_on().then_some(&STAFF_SECTION))
-        .chain(std::iter::once(&GRAVECORD_SECTION))
+        .chain(std::iter::once(&PHONYX_SECTION))
         .chain(tail)
 }
 
@@ -1994,7 +1994,7 @@ impl Root {
                 "--text-muted",
             ))
             .child(footnote(
-                // The official line is the host's version; gravecord's is its own, with the commit it was built from.
+                // The official line is the host's version; phonyx's is its own, with the commit it was built from.
                 super::copy_combo::host_version(),
                 "--text-muted",
             ));
@@ -3720,7 +3720,7 @@ mod scroll_tests {
         let mut seen = std::collections::HashSet::new();
         for (_, entries) in SECTIONS
             .iter()
-            .chain(std::iter::once(&GRAVECORD_SECTION))
+            .chain(std::iter::once(&PHONYX_SECTION))
             .chain(std::iter::once(&STAFF_SECTION))
         {
             for entry in *entries {

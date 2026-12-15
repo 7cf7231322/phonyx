@@ -1,4 +1,4 @@
-//! The Gravecord group of the settings sidebar: the master switch, the Plugins list and Backup & Restore. Not part of
+//! The Phonyx group of the settings sidebar: the master switch, the Plugins list and Backup & Restore. Not part of
 //! the pinned client, so there is no capture to match: the pages are built from the settings layer's own pieces
 //! (headings, rows, switches, radio dots, buttons, tokens) so they read as part of it. The plugins are in
 //! `crate::plugins`.
@@ -486,7 +486,7 @@ impl Root {
         cx.notify();
     }
 
-    /// The Gravecord page: the master switch and what is on.
+    /// The Phonyx page: the master switch and what is on.
     pub(super) fn mods_page(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let state = plugins::snapshot();
         // Imported plugins that were on in the backup but are not built in yet.
@@ -714,7 +714,7 @@ impl Root {
                                 .rounded(px(8.))
                                 .bg(color("--background-mod-normal"))
                                 .child(subtle(
-                                    "Plugins are turned off on the Gravecord page. Switches here are kept and apply once plugins are on.",
+                                    "Plugins are turned off on the Phonyx page. Switches here are kept and apply once plugins are on.",
                                 ))
                                 .into_any_element(),
                         );
@@ -2095,7 +2095,7 @@ impl Root {
     fn save_backup(&mut self, cx: &mut Context<Self>) {
         let directory = crate::storage::home_dir().unwrap_or_default();
         let name = format!(
-            "gravecord-plugins-{}.json",
+            "phonyx-plugins-{}.json",
             chrono::Local::now().format("%Y-%m-%d")
         );
         let body =

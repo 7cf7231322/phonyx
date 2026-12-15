@@ -2327,10 +2327,10 @@ impl Root {
             last_menu: None,
             confirm_delete: None,
             // Open or closed as the last run left it (`channel_sections.rs`). Capture builds:
-            // `GRAVECORD_SHOW_MEMBERS=1` starts with the member list open, so a start's first frames show it.
+            // `PHONYX_SHOW_MEMBERS=1` starts with the member list open, so a start's first frames show it.
             show_members: channel_sections::restored().0
                 || (cfg!(feature = "capture")
-                    && std::env::var("GRAVECORD_SHOW_MEMBERS").as_deref() == Ok("1")),
+                    && std::env::var("PHONYX_SHOW_MEMBERS").as_deref() == Ok("1")),
             member_view: None,
             show_dm_profile: channel_sections::restored().1,
             dm_mutual_servers_open: false,
@@ -18542,7 +18542,7 @@ impl Root {
 
 /// Minimize, maximize and close. They sit in the official `systemBar`, above every layer and its scrim.
 fn window_controls() -> AnyElement {
-    // Under the desktop's own title bar its buttons are the window's; gravecord's would only repeat them.
+    // Under the desktop's own title bar its buttons are the window's; phonyx's would only repeat them.
     if !crate::window_frame::own_window_controls() {
         return div().into_any_element();
     }

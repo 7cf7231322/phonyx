@@ -293,7 +293,7 @@ impl Root {
         false
     }
 
-    /// Settings -> Gravecord -> Themes page.
+    /// Settings -> Phonyx -> Themes page.
     pub(super) fn themes_page(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         themes::init();
         let cfg = themes::config_snapshot();
@@ -408,7 +408,7 @@ impl Root {
         let local = themes::local_themes_snapshot();
         let dir_label = themes::themes_dir()
             .map(|p| p.display().to_string())
-            .unwrap_or_else(|| "%LOCALAPPDATA%\\gravecord\\themes".to_owned());
+            .unwrap_or_else(|| "%LOCALAPPDATA%\\phonyx\\themes".to_owned());
 
         let actions = div()
             .flex()

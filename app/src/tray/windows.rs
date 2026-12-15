@@ -31,7 +31,7 @@ fn retry_delay(failures: u32) -> u32 {
 
 fn callback_message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
-    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("gravecord.TrayCallback")) })
+    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("phonyx.TrayCallback")) })
 }
 fn restart_message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
@@ -39,7 +39,7 @@ fn restart_message() -> u32 {
 }
 fn setup_quit_message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
-    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("gravecord.QuitForSetup")) })
+    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("phonyx.QuitForSetup")) })
 }
 
 struct OwnedIcon(HICON);

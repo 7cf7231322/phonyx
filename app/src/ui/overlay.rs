@@ -51,7 +51,7 @@ const CRASH_NOTICE_MS: f64 = 10_000.;
 const CRASH_TOAST: u64 = u64::MAX;
 
 /// The harness's hidden desktop (`DESKTOP` of `xtask/src/headless.rs`).
-const HIDDEN_DESKTOP: &str = "gravecord-headless";
+const HIDDEN_DESKTOP: &str = "phonyx-headless";
 
 /// `username_ieJ4Sq` and `hiddenVoiceStatesText_ieJ4Sq`: `rgba(19,19,24,.8)`.
 const PILL: u32 = 0x131318cc;
@@ -69,7 +69,7 @@ pub(super) fn window_allowed_on(capture: bool, desktop: Option<&str>) -> bool {
 }
 
 /// Whether this run does any overlay work at all: a harness run, or any normal non-test desktop run unless
-/// disabled with `GRAVECORD_OVERLAY=0` (for games whose anticheat objects to an overlay).
+/// disabled with `PHONYX_OVERLAY=0` (for games whose anticheat objects to an overlay).
 pub(super) fn gate_on(capture: bool, inert_or_test: bool, env: Option<&str>) -> bool {
     capture || (!inert_or_test && env != Some("0"))
 }
@@ -78,7 +78,7 @@ pub(super) fn gate_on(capture: bool, inert_or_test: bool, env: Option<&str>) -> 
 pub(super) fn gate() -> bool {
     static GATE: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *GATE.get_or_init(|| {
-        let env = std::env::var("GRAVECORD_OVERLAY").ok();
+        let env = std::env::var("PHONYX_OVERLAY").ok();
         let inert_or_test = cfg!(test) || crate::inert::on();
         gate_on(
             crate::storage::is_capture_run(),
@@ -5130,12 +5130,12 @@ mod window_tests {
     /// and locked again; each time gpui must lay it out at the size it has on screen. Then a still call with three
     /// speaking rows is left alone for 30 seconds and must cost next to no renders.
     #[test]
-    #[ignore = "runs a capture build on the hidden desktop: GRAVECORD_OVERLAY_TEST_EXE (the app), \
-                GRAVECORD_HEADLESS_EXE (xtask), and GRAVECORD_REPLAY with GRAVECORD_REPLAY_ACCOUNT for the session"]
+    #[ignore = "runs a capture build on the hidden desktop: PHONYX_OVERLAY_TEST_EXE (the app), \
+                PHONYX_HEADLESS_EXE (xtask), and PHONYX_REPLAY with PHONYX_REPLAY_ACCOUNT for the session"]
     fn the_overlay_lays_out_at_its_window_size_and_stays_still() {
-        let exe = std::env::var("GRAVECORD_OVERLAY_TEST_EXE").unwrap();
-        let headless = std::env::var("GRAVECORD_HEADLESS_EXE").unwrap();
-        let dir = std::env::temp_dir().join(format!("gravecord-overlay-{}", std::process::id()));
+        let exe = std::env::var("PHONYX_OVERLAY_TEST_EXE").unwrap();
+        let headless = std::env::var("PHONYX_HEADLESS_EXE").unwrap();
+        let dir = std::env::temp_dir().join(format!("phonyx-overlay-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let png = dir.join("overlay.png");
         let script = "wait 4000; overlay demo; wait 2000; overlay rows speak speak speak+mute; wait 3000; \
@@ -5149,9 +5149,9 @@ mod window_tests {
             .arg("300")
             .arg("--script")
             .arg(script)
-            .env("GRAVECORD_INERT", "1")
-            .env("GRAVECORD_NO_SETTINGS_WRITE", "1")
-            .env("GRAVECORD_LOG_FILE", dir.join("app.log"))
+            .env("PHONYX_INERT", "1")
+            .env("PHONYX_NO_SETTINGS_WRITE", "1")
+            .env("PHONYX_LOG_FILE", dir.join("app.log"))
             .current_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join(".."))
             .output()
             .unwrap();

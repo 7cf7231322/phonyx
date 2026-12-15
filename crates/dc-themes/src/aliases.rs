@@ -1,10 +1,10 @@
 //! Bidirectional alias bridge between legacy BetterDiscord / pre-Visual-Refresh Discord CSS variables,
-//! popular theme pack root variables (ClearVision, Midnight, etc.), and Gravecord's Visual Refresh tokens.
+//! popular theme pack root variables (ClearVision, Midnight, etc.), and Phonyx's Visual Refresh tokens.
 
 use crate::color::shift_lightness;
 use std::collections::HashMap;
 
-/// Maps legacy Discord CSS token names to the modern Visual Refresh `dc-tokens` names Gravecord queries.
+/// Maps legacy Discord CSS token names to the modern Visual Refresh `dc-tokens` names Phonyx queries.
 /// Only applied when the target modern token was NOT explicitly set by the theme itself.
 const LEGACY_TO_MODERN: &[(&str, &[&str])] = &[
     (

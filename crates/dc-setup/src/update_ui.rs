@@ -1,6 +1,6 @@
 //! Lightweight frameless updater splash shown during in-place app updates (`--silent --launch`).
 //! Opens in a few milliseconds before `payload::load` unpacks the zstd archive, shows live phases
-//! and progress, surfaces when the user clicks `gravecord.exe` again mid-update, and offers clear
+//! and progress, surfaces when the user clicks `phonyx.exe` again mid-update, and offers clear
 //! Retry / Open / Copy / Close actions if an install cannot complete.
 #![allow(unsafe_code)]
 
@@ -43,8 +43,8 @@ const SPLASH_BORDER: (u8, u8, u8) = (0x3a, 0x3e, 0x45);
 const SPLASH_TRACK: (u8, u8, u8) = (0x3c, 0x40, 0x46);
 const SPLASH_MUTED: (u8, u8, u8) = (0xb5, 0xba, 0xc1);
 
-/// Embedded 200 x 200 @ 60 fps Gravecord soil-gravestone loop shared with `app/src/spinner.rs`.
-const SPINNER_WEBP: &[u8] = include_bytes!("../../../app/assets/branding/gravecord/spinner.webp");
+/// Embedded 200 x 200 @ 60 fps Phonyx soil-gravestone loop shared with `app/src/spinner.rs`.
+const SPINNER_WEBP: &[u8] = include_bytes!("../../../app/assets/branding/phonyx/spinner.webp");
 const SPINNER_FPS: f32 = 60.0;
 const SPINNER_SLOT: i32 = 200;
 
@@ -234,7 +234,7 @@ impl SplashApp {
     }
 
     fn can_launch_existing(&self) -> bool {
-        self.dir.join("gravecord.exe").is_file()
+        self.dir.join("phonyx.exe").is_file()
     }
 
     fn buttons(&self) -> Vec<(Button, RECT)> {
@@ -344,7 +344,7 @@ impl SplashApp {
                 if let Ok(mut slot) = self.shared.lock.lock() {
                     *slot = None;
                 }
-                winsys::launch(&self.dir.join("gravecord.exe"), &self.dir);
+                winsys::launch(&self.dir.join("phonyx.exe"), &self.dir);
                 unsafe {
                     let _ = DestroyWindow(self.hwnd);
                 }
@@ -366,7 +366,7 @@ impl SplashApp {
                     .map(|v| format!(" {v}"))
                     .unwrap_or_default();
                 let details = format!(
-                    "gravecord updater{ver}\nInstall folder: {}\n\n{err}",
+                    "phonyx updater{ver}\nInstall folder: {}\n\n{err}",
                     self.dir.display()
                 );
                 self.copied = Some(winsys::copy_text(self.hwnd, &details));
@@ -557,7 +557,7 @@ impl SplashApp {
             for (button, rect) in self.buttons() {
                 let (label, primary) = match button {
                     Button::Retry => ("Retry update", true),
-                    Button::LaunchOld => ("Open gravecord", false),
+                    Button::LaunchOld => ("Open phonyx", false),
                     Button::Copy => (copy_label, false),
                     Button::Close => ("Close", false),
                 };
@@ -619,17 +619,17 @@ fn run_install_steps(
     let old = install::read_manifest(dir);
     let desktop = winsys::desktop_dir().ok();
     let plan = install::Plan::silent(dir.to_path_buf(), old.as_ref(), desktop.as_deref(), options);
-    let app_exe = plan.dir.join("gravecord.exe");
+    let app_exe = plan.dir.join("phonyx.exe");
 
     shared.set_stage(
         hwnd,
         INDETERMINATE,
         "Installing update\u{2026}",
-        "Closing gravecord\u{2026}",
+        "Closing phonyx\u{2026}",
     );
     anyhow::ensure!(
         winsys::ask_to_close(&app_exe, Duration::from_secs(10)),
-        "gravecord is still running. Close it and click Retry update."
+        "phonyx is still running. Close it and click Retry update."
     );
 
     let mut last_pct = u32::MAX;
@@ -651,10 +651,10 @@ fn run_install_steps(
     shared.set_stage(
         hwnd,
         1000,
-        "Starting gravecord\u{2026}",
+        "Starting phonyx\u{2026}",
         "Launching new version\u{2026}",
     );
-    // Drop the installer lock before launching so the new `gravecord.exe` never bounces back to us.
+    // Drop the installer lock before launching so the new `phonyx.exe` never bounces back to us.
     if let Ok(mut slot) = shared.lock.lock() {
         *slot = None;
     }
@@ -822,15 +822,15 @@ unsafe extern "system" fn splash_proc(
 }
 
 /// Runs an in-place app update (`--silent --launch`) behind an instant 300x350 dark Win32 splash.
-/// Respects `GRAVECORD_SETUP_SPLASH=0` (starts hidden until the user tries to open gravecord again)
-/// and `GRAVECORD_SETUP_INACTIVE=1` (shown without stealing focus on autostart).
+/// Respects `PHONYX_SETUP_SPLASH=0` (starts hidden until the user tries to open phonyx again)
+/// and `PHONYX_SETUP_INACTIVE=1` (shown without stealing focus on autostart).
 pub fn run_update(options: Options, exe: &Path, default_dir: PathBuf) -> anyhow::Result<i32> {
     let dir = match &options.dir {
         Some(chosen) => paths::resolve_from_disk(chosen).map_err(anyhow::Error::msg)?,
         None => default_dir,
     };
-    let start_hidden = std::env::var_os("GRAVECORD_SETUP_SPLASH").is_some_and(|v| v == "0");
-    let start_inactive = std::env::var_os("GRAVECORD_SETUP_INACTIVE").is_some_and(|v| v == "1");
+    let start_hidden = std::env::var_os("PHONYX_SETUP_SPLASH").is_some_and(|v| v == "0");
+    let start_inactive = std::env::var_os("PHONYX_SETUP_INACTIVE").is_some_and(|v| v == "1");
 
     winsys::com_init();
     let shared = Arc::new(Shared::default());
@@ -871,7 +871,7 @@ pub fn run_update(options: Options, exe: &Path, default_dir: PathBuf) -> anyhow:
         let Ok(module) = GetModuleHandleW(None) else {
             return Ok(1);
         };
-        let class = w!("GravecordUpdaterSplash");
+        let class = w!("PhonyxUpdaterSplash");
         let icon = LoadImageW(
             Some(module.into()),
             PCWSTR(std::ptr::without_provenance(1)),
@@ -895,7 +895,7 @@ pub fn run_update(options: Options, exe: &Path, default_dir: PathBuf) -> anyhow:
         let hwnd = match CreateWindowExW(
             WS_EX_APPWINDOW,
             class,
-            w!("gravecord Updater"),
+            w!("phonyx Updater"),
             style,
             CW_USEDEFAULT,
             CW_USEDEFAULT,

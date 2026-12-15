@@ -198,7 +198,7 @@ impl Root {
         use crate::branding::{self, IconSet};
         let selected = branding::selected();
         let options = [
-            (IconSet::Gravecord, "Gravecord"),
+            (IconSet::Phonyx, "Phonyx"),
             (IconSet::Original, dc_intl::tr("Original")),
         ]
         .into_iter()
@@ -234,9 +234,9 @@ impl Root {
             .child(div().font_weight(FontWeight(600.)).child("Icon Set"))
             .child(div().text_size(px(14.)).line_height(px(18.)).text_color(color("--text-subtle"))
                 .child(if cfg!(windows) {
-                    "Choose Gravecord or original icons. Windows shortcuts keep the Gravecord icon."
+                    "Choose Phonyx or original icons. Windows shortcuts keep the Phonyx icon."
                 } else {
-                    "Choose Gravecord or original icons. The app menu entry keeps the Gravecord icon."
+                    "Choose Phonyx or original icons. The app menu entry keeps the Phonyx icon."
                 }))
             .child(div().flex().gap(px(12.)).children(options)).into_any_element()
     }

@@ -168,11 +168,11 @@ fn images_dir(settings: &Settings) -> Option<PathBuf> {
 }
 
 /// The run may write its files: never in tests, and a harness run only when it keeps its settings
-/// (`GRAVECORD_STORAGE_WRITE=1`), as `storage.json`.
+/// (`PHONYX_STORAGE_WRITE=1`), as `storage.json`.
 fn writes() -> bool {
     !cfg!(test)
         && (!crate::storage::is_capture_run()
-            || std::env::var("GRAVECORD_STORAGE_WRITE").as_deref() == Ok("1"))
+            || std::env::var("PHONYX_STORAGE_WRITE").as_deref() == Ok("1"))
 }
 
 /// Writes a file beside and renames it over, off the UI thread; the newest content wins.

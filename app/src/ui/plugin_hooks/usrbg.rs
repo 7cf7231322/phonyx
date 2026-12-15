@@ -786,7 +786,7 @@ mod tests {
         let streamed = parse_bytes(&raw).expect("stream parse usrbg");
         assert_eq!(streamed, data);
 
-        let dir = std::env::temp_dir().join(format!("gravecord-usrbg-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("phonyx-usrbg-test-{}", std::process::id()));
         let path = dir.join(DISK_FILE);
         let disk = DiskData::write_from(&path, &streamed, 1).expect("write usrbg.v1.bin");
         for (id, etag) in &cases {

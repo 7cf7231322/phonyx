@@ -1088,7 +1088,7 @@ pub(crate) enum Offer {
 
 /// Evaluates the live zero-copy D3D11VA decode gate from raw environment values.
 ///
-/// Disabled when `GRAVECORD_VIDEO_RGB` is set (CPU BGRA comparison mode) or when `GRAVECORD_LIVE_HW_DECODE` is
+/// Disabled when `PHONYX_VIDEO_RGB` is set (CPU BGRA comparison mode) or when `PHONYX_LIVE_HW_DECODE` is
 /// explicitly turned off (`0`, `false`, `off`).
 fn live_hw_decode_allowed(
     hw_decode: Option<&std::ffi::OsStr>,
@@ -1108,8 +1108,8 @@ fn live_hw_decode_allowed(
 
 fn live_hw_decode_enabled() -> bool {
     live_hw_decode_allowed(
-        std::env::var_os("GRAVECORD_LIVE_HW_DECODE").as_deref(),
-        std::env::var_os("GRAVECORD_VIDEO_RGB").as_deref(),
+        std::env::var_os("PHONYX_LIVE_HW_DECODE").as_deref(),
+        std::env::var_os("PHONYX_VIDEO_RGB").as_deref(),
     )
 }
 

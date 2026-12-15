@@ -82,7 +82,7 @@ pub enum Action {
     CheckUpdates = 6,
     Camera = 7,
     Disconnect = 8,
-    /// Brings the window back (the Linux icon's click and its "Open gravecord").
+    /// Brings the window back (the Linux icon's click and its "Open phonyx").
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     Show = 9,
 }

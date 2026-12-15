@@ -89,7 +89,7 @@ jobs:
           CARGO_TARGET_DIR: target-final
           CARGO_PROFILE_RELEASE_OPT_LEVEL: "3"
         run: |
-          cargo build --release -p gravecord
+          cargo build --release -p phonyx
           if (-not (Test-Path 'target-final\release\phonyx.exe')) {
             throw 'phonyx.exe was not produced'
           }

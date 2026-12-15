@@ -109,7 +109,7 @@ document.addEventListener('DOMContentLoaded',apply);
 })();"#;
 
 /// The origin the captcha page reports its messages under, in place of a framed page's origin.
-pub const CAPTCHA_ORIGIN: &str = "gravecord-captcha";
+pub const CAPTCHA_ORIGIN: &str = "phonyx-captcha";
 
 /// The hostname the browser page tells hCaptcha it stands for (`host=` of its script): the official page's own
 /// hostname, which is what hCaptcha checks the sitekey against. The page in the app needs none: it is served at
@@ -134,7 +134,7 @@ const CAPTCHA_TEMPLATE: &str = r#"<!doctype html>
 <style>html,body{margin:0;width:100%;height:100%;background:transparent;overflow:hidden;color-scheme:dark}#c{display:flex;justify-content:center}body.open{background:rgba(0,0,0,.5)}body.open #c{position:absolute;justify-content:flex-start}</style>
 <div id="c"></div>
 <script>
-const tell=m=>window.chrome.webview.postMessage(JSON.stringify({t:'msg',origin:'gravecord-captcha',data:m}));
+const tell=m=>window.chrome.webview.postMessage(JSON.stringify({t:'msg',origin:'phonyx-captcha',data:m}));
 window.addEventListener('error',e=>tell({error:String(e.message||'error')}));
 tell({loaded:true});
 const centre=()=>{for(const f of document.querySelectorAll('iframe[src*="frame=challenge"]')){let box=f;while(box.parentElement&&box.parentElement!==document.body)box=box.parentElement;for(const [k,v] of [['position','fixed'],['left','50%'],['top','50%'],['transform','translate(-50%,-50%)']])if(box.style.getPropertyValue(k)!==v||box.style.getPropertyPriority(k)!=='important')box.style.setProperty(k,v,'important')}};
@@ -317,15 +317,15 @@ const PROBE_SCRIPT: &str = "JSON.stringify({bridge:typeof (window.chrome&&window
 
 /// Where the activity relay page is served: a path of `discord.com` answered locally so the Embedded App SDK
 /// accepts its parent origin in `ALLOWED_ORIGINS` and CSP `frame-ancestors` checks pass.
-pub const ACTIVITY_RELAY_URL: &str = "https://discord.com/__gravecord/activity";
+pub const ACTIVITY_RELAY_URL: &str = "https://discord.com/__phonyx/activity";
 
 /// Where the captcha page is served: a path of discord.com that answers nothing there, answered by the view itself
 /// and never sent to the network. The page's origin is the official login page's own, so the token hCaptcha issues is
 /// bound to the host Discord expects.
-pub const CAPTCHA_URL: &str = "https://discord.com/__gravecord/captcha";
+pub const CAPTCHA_URL: &str = "https://discord.com/__phonyx/captcha";
 
 /// Where a provider player's frame page is served: a path of discord.com answered by the view itself ([`player_page`]).
-pub const PLAYER_URL: &str = "https://discord.com/__gravecord/player";
+pub const PLAYER_URL: &str = "https://discord.com/__phonyx/player";
 
 /// Answers `target_url` with `html` in `view` and opens it. Only that exact address (`GET`) is answered locally;
 /// every other request to `discord.com` goes to the network as usual.
@@ -1190,7 +1190,7 @@ impl Popup {
         use windows::core::{PCWSTR, w};
 
         static REGISTERED: Once = Once::new();
-        let name = w!("GRAVECORD_WEBHOST");
+        let name = w!("PHONYX_WEBHOST");
         REGISTERED.call_once(|| {
             unsafe extern "system" fn wnd_proc(
                 hwnd: HWND,
@@ -1632,8 +1632,8 @@ fn run(
             return;
         }
     };
-    // The view plays its sound from the WebView2 browser process, which gravecord started: a share of the screen
-    // leaves gravecord's process tree out, so it captures this one on its own while the view lives.
+    // The view plays its sound from the WebView2 browser process, which phonyx started: a share of the screen
+    // leaves phonyx's process tree out, so it captures this one on its own while the view lives.
     let _heard_on_shares =
         browser_process(&view).and_then(dc_media::screen::EmbeddedProcess::register);
     let mut dirty = true;
@@ -2106,7 +2106,7 @@ mod tests {
     fn activity_relay_url_and_top_frame_guard_hold() {
         assert_eq!(
             ACTIVITY_RELAY_URL,
-            "https://discord.com/__gravecord/activity"
+            "https://discord.com/__phonyx/activity"
         );
         assert!(RELAY_SCRIPT.contains("if(window!==window.top)return;"));
         assert!(RELAY_PAGE.contains("<link rel=\"icon\" href=\"data:,\">"));
@@ -2115,7 +2115,7 @@ mod tests {
     #[test]
     fn player_page_frames_the_player_with_a_referrer_and_the_official_attributes() {
         let page = player_page("https://www.youtube.com/embed/abc?autoplay=1&auto_play=1&pageType=2");
-        assert_eq!(PLAYER_URL, "https://discord.com/__gravecord/player");
+        assert_eq!(PLAYER_URL, "https://discord.com/__phonyx/player");
         assert!(page.contains(
             "<iframe src=\"https://www.youtube.com/embed/abc?autoplay=1&amp;auto_play=1&amp;pageType=2\""
         ));

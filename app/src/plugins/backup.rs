@@ -10,7 +10,7 @@ use super::state::{Entry, State};
 use serde_json::{Map, Value, json};
 
 /// The `format` field of our own export.
-const FORMAT: &str = "gravecord-plugins";
+const FORMAT: &str = "phonyx-plugins";
 const VERSION: u64 = 1;
 
 /// The one data store key an import reads (VoiceStats' `storageKey`).

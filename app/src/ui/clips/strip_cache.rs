@@ -24,7 +24,7 @@ pub(super) struct Cached {
 }
 
 /// The folder, when this run keeps caches (the start cache's rule: on for desktop runs, off in tests and capture runs
-/// unless `GRAVECORD_CACHE=1`).
+/// unless `PHONYX_CACHE=1`).
 pub(super) fn folder() -> Option<PathBuf> {
     if !crate::ui::start_cache::enabled() {
         return None;
