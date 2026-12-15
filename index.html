@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phonyx — un client Discord natif pour Windows</title>
+<meta name="description" content="Phonyx est un client Discord natif pour Windows, écrit en Rust, sans Electron, avec plus de 350 plugins intégrés.">
+<link rel="icon" href="media/icon.svg">
+<style>
+:root{--bg:#0f1014;--panel:#171922;--line:#262a38;--text:#e8eaf2;--mute:#9aa0b4;--acc:#7c8cff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,Segoe UI,sans-serif}
+a{color:var(--acc)}
+.w{max-width:1000px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+nav b{font-size:20px;display:flex;gap:10px;align-items:center}nav img{width:28px;height:28px}
+nav a{color:var(--mute);text-decoration:none;margin-left:22px;font-size:15px}nav a:hover{color:var(--text)}
+.hero{text-align:center;padding:56px 0 24px}
+h1{font-size:clamp(34px,6vw,58px);line-height:1.1;margin:0 0 18px;letter-spacing:-.02em}
+.hero p{color:var(--mute);max-width:640px;margin:0 auto 30px;font-size:18px}
+.btn{display:inline-block;background:var(--acc);color:#0b0d18;font-weight:600;padding:13px 26px;border-radius:10px;text-decoration:none;margin:4px}
+.btn.o{background:transparent;color:var(--text);border:1px solid var(--line)}
+.shot{width:100%;border-radius:14px;border:1px solid var(--line);margin:36px 0;box-shadow:0 20px 60px #0008}
+section{padding:36px 0}h2{font-size:28px;margin:0 0 20px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.c h3{margin:0 0 6px;font-size:17px}.c p{margin:0;color:var(--mute);font-size:15px}
+code,pre{background:#0b0c11;border:1px solid var(--line);border-radius:8px;font-family:Consolas,monospace}
+code{padding:2px 6px}pre{padding:14px;overflow:auto}
+.note{color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--line);margin-top:40px;padding:28px 0;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<div class="w">
+<nav><b><img src="media/icon.svg" alt="">Phonyx</b>
+<div><a href="#fonctions">Fonctions</a><a href="#installer">Installer</a><a href="https://github.com/7cf7231322/phonyx">GitHub</a></div></nav>
+
+<header class="hero">
+<h1>Discord, en natif.<br>Sans Electron.</h1>
+<p>Phonyx est un client Discord pour Windows écrit en Rust, sans moteur de navigateur derrière l'interface. Il ressemble au client officiel et embarque le catalogue Vencord et Equicord, plus 26 plugins en plus.</p>
+<a class="btn" href="https://github.com/7cf7231322/phonyx/releases/latest">Télécharger pour Windows</a>
+<a class="btn o" href="https://github.com/7cf7231322/phonyx">Voir le code</a>
+<img class="shot" src="media/hero.webp" alt="Phonyx, fenêtre principale">
+</header>
+
+<section id="fonctions"><h2>Ce que Phonyx ajoute</h2>
+<div class="g">
+<div class="c"><h3>TypingFriends</h3><p>Une notification quand un ami commence à écrire dans un DM que tu ne regardes pas, une fois par minute au maximum.</p></div>
+<div class="c"><h3>BoostCounts</h3><p>Le nombre de boosts et le niveau d'un serveur dans son menu contextuel, copiés au clic.</p></div>
+<div class="c"><h3>ClanSwitcher</h3><p>Porter le tag d'un serveur depuis son menu contextuel.</p></div>
+<div class="c"><h3>AntiMoveDeco</h3><p>Un bouton dans le panneau utilisateur, vert quand il est actif.</p></div>
+<div class="c"><h3>StreamProof</h3><p>Masque aussi l'aperçu d'une réponse pendant un partage d'écran.</p></div>
+<div class="c"><h3>26 plugins en plus</h3><p>Repris de Nightcord et d'Illegalcord, réécrits en Rust, avec des descriptions en français.</p></div>
+</div>
+<img class="shot" src="media/plugins.webp" alt="La liste des plugins intégrés">
+</section>
+
+<section><h2>Léger et natif</h2>
+<div class="g">
+<div class="c"><h3>Pas de navigateur</h3><p>Aucun Electron, aucun moteur web. L'interface est dessinée nativement.</p></div>
+<div class="c"><h3>Tout est désactivé par défaut</h3><p>Chaque plugin est éteint tant que tu ne l'actives pas dans les réglages.</p></div>
+<div class="c"><h3>Ton compte reste chez toi</h3><p>Le jeton est gardé dans le Gestionnaire d'informations d'identification de Windows.</p></div>
+</div></section>
+
+<section id="installer"><h2>Installer</h2>
+<p>1. Télécharge <code>phonyx.exe</code> depuis la <a href="https://github.com/7cf7231322/phonyx/releases/latest">dernière release</a>.<br>
+2. Lance-le. Au premier démarrage, connecte-toi une fois à Discord.<br>
+3. Active les plugins voulus dans Réglages, Gravecord, Plugins.</p>
+<p class="note">Tes données sont dans <code>%LOCALAPPDATA%\phonyx</code>. Windows 10 ou 11 uniquement pour le moment.</p>
+<p>Pour compiler toi-même, les étapes sont dans le <a href="https://github.com/7cf7231322/phonyx#readme">README</a>.</p>
+</section>
+
+<footer>Phonyx est un fork de Gravecord 0.6.0, sous licence GPL-3.0-or-later. Crédits : Gravecord, Nightcord, Illegalcord. Ce projet n'est ni créé ni approuvé par Discord, et les clients tiers sont contraires à ses conditions d'utilisation : à tes risques.</footer>
+</div>
+</body>
+</html>
