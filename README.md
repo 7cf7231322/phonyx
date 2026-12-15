@@ -8,7 +8,7 @@ Electron, sans moteur de navigateur, avec le catalogue Vencord/Equicord d'origin
 [Nightcord](https://nightcord.st/) et d'Illegalcord, retravaillés pour tenir dans un client natif.
 
 <a href="https://github.com/7cf7231322/phonyx/actions"><img src="https://img.shields.io/badge/Actions-build%20phonyx.exe-5865F2?style=for-the-badge&logo=github&logoColor=white" alt="GitHub Actions"></a>
-<a href="https://discord.gg/ojailbreaks"><img src="https://img.shields.io/badge/Serveur%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Serveur Discord"></a>
+<a href="https://discord.gg/bPwdsnwKvP"><img src="https://img.shields.io/badge/Serveur%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Serveur Discord"></a>
 
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%20%2F%2011-2b2b2b?style=flat-square)
 ![Built with](https://img.shields.io/badge/Rust%20%2B%20GPUI-2b2b2b?style=flat-square&logo=rust&logoColor=white)
