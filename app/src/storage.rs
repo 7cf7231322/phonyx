@@ -1,10 +1,10 @@
 //! The client's local key-value storage: what the official client keeps in `localStorage` through its `Storage`
-//! wrapper (`y.w` in module 889558, e.g. `MaskedLinkStore`). One JSON object at `%LOCALAPPDATA%\gravecord\storage.json`,
+//! wrapper (`y.w` in module 889558, e.g. `MaskedLinkStore`). One JSON object at `%LOCALAPPDATA%\phonyx\storage.json`,
 //! read once and written through on every change. Never holds tokens.
 //!
 //! Capture runs (`--capture`, or a build with the `capture` feature: the parity harness) keep theirs at
-//! `%LOCALAPPDATA%\gravecord-capture\storage.json`, so tests never read or change the user's settings, and they
-//! do not write it either unless the run sets `GRAVECORD_STORAGE_WRITE=1`.
+//! `%LOCALAPPDATA%\phonyx-capture\storage.json`, so tests never read or change the user's settings, and they
+//! do not write it either unless the run sets `PHONYX_STORAGE_WRITE=1`.
 
 use serde_json::{Map, Value};
 use std::io::Write as _;
@@ -26,11 +26,11 @@ const IO_RETRY_DELAYS: [Duration; 5] = [
 /// in-session writes never overwrite an intact file on disk with an empty map.
 static LOAD_FAILED: AtomicBool = AtomicBool::new(false);
 
-/// The folder under `%LOCALAPPDATA%` that holds the storage file: `gravecord-<profile>` for a profile that
-/// `GRAVECORD_PROFILE` names (`dc_auth::credentials::profile`), which also keeps its own login entry.
+/// The folder under `%LOCALAPPDATA%` that holds the storage file: `phonyx-<profile>` for a profile that
+/// `PHONYX_PROFILE` names (`dc_auth::credentials::profile`), which also keeps its own login entry.
 fn folder(capture: bool, profile: Option<&str>) -> String {
     if capture {
-        "gravecord-capture".to_owned()
+        "phonyx-capture".to_owned()
     } else {
         dc_auth::credentials::service_for(profile)
     }
@@ -42,7 +42,7 @@ fn file_in(local_app_data: &Path, capture: bool) -> PathBuf {
         .join("storage.json")
 }
 
-/// This run keeps a separate profile (`GRAVECORD_PROFILE`): it leaves what belongs to the install alone, such as
+/// This run keeps a separate profile (`PHONYX_PROFILE`): it leaves what belongs to the install alone, such as
 /// the Open on Startup entry.
 pub fn is_profile_run() -> bool {
     dc_auth::credentials::profile().is_some()
@@ -53,10 +53,10 @@ pub fn is_capture_run() -> bool {
     cfg!(feature = "capture") || std::env::args().any(|arg| arg == "--capture")
 }
 
-/// Harness runs set `GRAVECORD_NO_SETTINGS_WRITE` so a scripted click never changes the account's settings. The
+/// Harness runs set `PHONYX_NO_SETTINGS_WRITE` so a scripted click never changes the account's settings. The
 /// switch only exists in a capture build; a shipped build ignores the variable and always writes.
 pub fn settings_writes_blocked() -> bool {
-    cfg!(feature = "capture") && std::env::var_os("GRAVECORD_NO_SETTINGS_WRITE").is_some()
+    cfg!(feature = "capture") && std::env::var_os("PHONYX_NO_SETTINGS_WRITE").is_some()
 }
 
 /// The per-user folder the data folder sits in: `%LOCALAPPDATA%` on Windows; elsewhere `$XDG_CONFIG_HOME`, else
@@ -89,16 +89,16 @@ pub fn home_dir() -> Option<PathBuf> {
     }
 }
 
-/// `%LOCALAPPDATA%\gravecord` (or `gravecord-capture`): where this run keeps its files.
+/// `%LOCALAPPDATA%\phonyx` (or `phonyx-capture`): where this run keeps its files.
 pub fn data_dir() -> Option<PathBuf> {
     local_app_data().map(|dir| dir.join(folder(is_capture_run(), dc_auth::credentials::profile())))
 }
 
 /// Where the start cache and the picture cache live: the data folder, or in a capture build the folder
-/// `GRAVECORD_CACHE_DIR` names, so a harness run that measures warm starts keeps its caches apart from other runs.
+/// `PHONYX_CACHE_DIR` names, so a harness run that measures warm starts keeps its caches apart from other runs.
 pub fn cache_dir() -> Option<PathBuf> {
     if cfg!(feature = "capture")
-        && let Some(dir) = std::env::var_os("GRAVECORD_CACHE_DIR")
+        && let Some(dir) = std::env::var_os("PHONYX_CACHE_DIR")
     {
         return Some(PathBuf::from(dir));
     }
@@ -343,7 +343,7 @@ pub fn remove(key: &str) {
 
 /// A harness run reads its file and keeps its changes in memory only, so every run starts from the same state and
 /// a control clicked in one run (a volume slider, a theme) cannot change the next. A run that tests a restart says
-/// `GRAVECORD_STORAGE_WRITE=1`.
+/// `PHONYX_STORAGE_WRITE=1`.
 fn writes_through(capture: bool, asked: bool) -> bool {
     !capture || asked
 }
@@ -352,7 +352,7 @@ fn schedule_write() {
     if cfg!(test) || LOAD_FAILED.load(Ordering::Acquire) {
         return;
     }
-    let asked = std::env::var("GRAVECORD_STORAGE_WRITE").as_deref() == Ok("1");
+    let asked = std::env::var("PHONYX_STORAGE_WRITE").as_deref() == Ok("1");
     if !writes_through(is_capture_run(), asked) {
         return;
     }
@@ -369,7 +369,7 @@ pub fn flush() {
     if cfg!(test) || LOAD_FAILED.load(Ordering::Acquire) {
         return;
     }
-    let asked = std::env::var("GRAVECORD_STORAGE_WRITE").as_deref() == Ok("1");
+    let asked = std::env::var("PHONYX_STORAGE_WRITE").as_deref() == Ok("1");
     if !writes_through(is_capture_run(), asked) {
         return;
     }
@@ -414,10 +414,10 @@ mod tests {
         let local = Path::new("C:\\Users\\someone\\AppData\\Local");
         let owner = file_in(local, false);
         let harness = file_in(local, true);
-        assert_eq!(owner, local.join("gravecord").join("storage.json"));
+        assert_eq!(owner, local.join("phonyx").join("storage.json"));
         assert_eq!(
             harness,
-            local.join("gravecord-capture").join("storage.json")
+            local.join("phonyx-capture").join("storage.json")
         );
         assert_ne!(owner, harness);
         assert!(
@@ -432,10 +432,10 @@ mod tests {
         if cfg!(feature = "capture") {
             assert!(is_capture_run());
             let path = path().expect("LOCALAPPDATA is set");
-            assert!(path.to_string_lossy().contains("gravecord-capture"));
+            assert!(path.to_string_lossy().contains("phonyx-capture"));
         } else {
             assert!(
-                path().is_none_or(|path| !path.to_string_lossy().contains("gravecord-capture"))
+                path().is_none_or(|path| !path.to_string_lossy().contains("phonyx-capture"))
                     || std::env::args().any(|arg| arg == "--capture")
             );
         }
@@ -448,7 +448,7 @@ mod tests {
         let same = Value::String("dark".to_owned());
         assert_eq!(map.get("theme"), Some(&same));
 
-        let dir = std::env::temp_dir().join(format!("gravecord-storage-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("phonyx-storage-test-{}", std::process::id()));
         let target = dir.join("storage.json");
         write_snapshot(&target, &map);
         let read: Value = serde_json::from_slice(&std::fs::read(&target).unwrap()).unwrap();
@@ -491,7 +491,7 @@ mod tests {
     #[test]
     fn load_snapshot_protects_existing_path_on_io_error_but_not_on_missing_file() {
         let dir =
-            std::env::temp_dir().join(format!("gravecord-storage-load-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("phonyx-storage-load-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
 

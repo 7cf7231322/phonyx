@@ -1038,7 +1038,7 @@ mod tests {
             "fixt",
             0,
             no_emoji,
-            |_| Some("Gravecord Fixture".to_owned()),
+            |_| Some("Phonyx Fixture".to_owned()),
             |_| true,
         );
         assert_eq!(by_guild[0].score, 40.);
@@ -1046,7 +1046,7 @@ mod tests {
             "grave",
             0,
             no_emoji,
-            |_| Some("Gravecord Fixture".to_owned()),
+            |_| Some("Phonyx Fixture".to_owned()),
             |_| true,
         );
         assert_eq!(by_guild[0].score, 56.);

@@ -602,7 +602,7 @@ pub(crate) fn good_to_cache(attachment: &Value, size_limit_mb: f64, extensions: 
 
 /// The address of a saved picture in a re-added message: the app asks for it as for any picture, and the network
 /// side reads the file instead (`saved_image_bytes`), as the original hands its saved files out as `blob:` addresses.
-pub(crate) const SAVED_SCHEME: &str = "gravecord-saved-image:";
+pub(crate) const SAVED_SCHEME: &str = "phonyx-saved-image:";
 
 static IMAGES_DIR: std::sync::RwLock<Option<std::path::PathBuf>> = std::sync::RwLock::new(None);
 
@@ -799,11 +799,11 @@ mod tests {
     #[test]
     fn saved_addresses_stay_in_the_folder() {
         assert_eq!(
-            saved_name("gravecord-saved-image:123.png?width=4"),
+            saved_name("phonyx-saved-image:123.png?width=4"),
             Some("123.png")
         );
-        assert_eq!(saved_name("gravecord-saved-image:../x.png"), None);
-        assert_eq!(saved_name("gravecord-saved-image:12.p/g"), None);
+        assert_eq!(saved_name("phonyx-saved-image:../x.png"), None);
+        assert_eq!(saved_name("phonyx-saved-image:12.p/g"), None);
         assert_eq!(saved_name("https://cdn.discordapp.com/123.png"), None);
     }
 

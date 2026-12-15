@@ -1398,7 +1398,7 @@ impl Root {
             sound.to_owned(),
         );
         let spawned = std::thread::Builder::new()
-            .name("gravecord-soundboard".into())
+            .name("phonyx-soundboard".into())
             .spawn(move || {
                 let cached = cache.lock().ok().and_then(|known| known.get(&id).cloned());
                 let decoded = match cached {
@@ -3249,7 +3249,7 @@ impl Root {
         let id = sound.id.clone();
         let (sender, fetched) = tokio::sync::oneshot::channel();
         let spawned = std::thread::Builder::new()
-            .name("gravecord-sound-download".into())
+            .name("phonyx-sound-download".into())
             .spawn(move || {
                 let result = crate::sounds::fetch_url_typed(&url, DOWNLOAD_MAX_BYTES)
                     .ok()
@@ -4166,7 +4166,7 @@ mod tests {
         // Header 32, the Add Sound row 48; Discord Sounds: 32 and two rows of 48.
         let own = Section {
             kind: Kind::Guild(1),
-            title: "gravecord fixture".to_owned(),
+            title: "phonyx fixture".to_owned(),
             sounds: Vec::new(),
             add: Some(true),
         };

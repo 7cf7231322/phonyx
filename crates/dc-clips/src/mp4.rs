@@ -18,7 +18,7 @@ pub const METADATA_UUID: [u8; 16] = [
     0xef,
 ];
 /// Legacy clip metadata box UUID written by earlier versions; still accepted on read.
-pub const LEGACY_METADATA_UUID: [u8; 16] = *b"gravecord/clip06";
+pub const LEGACY_METADATA_UUID: [u8; 16] = *b"phonyx/clip06";
 
 fn is_metadata_uuid(user: &[u8; 16]) -> bool {
     *user == METADATA_UUID || *user == LEGACY_METADATA_UUID

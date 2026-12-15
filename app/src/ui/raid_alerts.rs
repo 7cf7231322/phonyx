@@ -902,7 +902,7 @@ impl Root {
             .stores
             .guild(guild_id)
             .map(|g| g.name.clone())
-            .unwrap_or_else(|| "Gravecord HQ".to_owned());
+            .unwrap_or_else(|| "Phonyx HQ".to_owned());
         let sample = |kind, invites_paused, dms_paused| RaidBannerData {
             guild_id,
             guild_name: guild_name.clone(),

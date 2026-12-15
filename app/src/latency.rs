@@ -4,11 +4,11 @@
 //! of the main window (from what caused it to its paint and to its present, and from one present to the next) with the
 //! waits of asynchronous results before a frame shows them.
 //!
-//! Off unless `GRAVECORD_LATENCY` is set (to anything but `0`) when the process starts. Off, every hook is one relaxed
+//! Off unless `PHONYX_LATENCY` is set (to anything but `0`) when the process starts. Off, every hook is one relaxed
 //! atomic load and returns; nothing is allocated or formatted. On, finished spans are kept in memory for the
 //! harness's `latency report` and `latency dump` steps, and each is written as a debug event (`target:
-//! "gravecord::latency"`). A build without the harness (and a capture build with `GRAVECORD_LATENCY=log`) also writes
-//! the report every 30 seconds and at exit to a file of its own, `latency/gravecord-latency-<seconds>.log` in the data folder, and starts
+//! "phonyx::latency"`). A build without the harness (and a capture build with `PHONYX_LATENCY=log`) also writes
+//! the report every 30 seconds and at exit to a file of its own, `latency/phonyx-latency-<seconds>.log` in the data folder, and starts
 //! the next stretch afresh. None of it ever holds an image key, a URL, an id, a name or any content: a span is named by
 //! an opaque sequence number, its kind and its source, so the file can be shared as it is.
 
@@ -27,9 +27,9 @@ static LOG_FILE: Mutex<Option<std::fs::File>> = Mutex::new(None);
 /// How often the logged report is written.
 const LOG_EVERY: Duration = Duration::from_secs(30);
 
-/// Reads `GRAVECORD_LATENCY` once, first thing in `main`, and installs gpui's image hooks when it is on.
+/// Reads `PHONYX_LATENCY` once, first thing in `main`, and installs gpui's image hooks when it is on.
 pub fn init() {
-    let value = std::env::var("GRAVECORD_LATENCY").unwrap_or_default();
+    let value = std::env::var("PHONYX_LATENCY").unwrap_or_default();
     if value.is_empty() || value == "0" {
         return;
     }
@@ -40,7 +40,7 @@ pub fn init() {
         let stamp = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map_or(0, |elapsed| elapsed.as_secs());
-        let path = folder.join(format!("gravecord-latency-{stamp}.log"));
+        let path = folder.join(format!("phonyx-latency-{stamp}.log"));
         if let Ok(file) = std::fs::File::create(&path)
             && let Ok(mut log) = LOG_FILE.lock()
         {
@@ -740,7 +740,7 @@ impl Recorder {
         for span in spans {
             let record = image_record(&span, now);
             tracing::debug!(
-                target: "gravecord::latency",
+                target: "phonyx::latency",
                 seq = record.seq,
                 kind = record.kind.name(),
                 source = record.source.name(),
@@ -845,7 +845,7 @@ impl Recorder {
             avatars: nav.avatars.len(),
         };
         tracing::debug!(
-            target: "gravecord::latency",
+            target: "phonyx::latency",
             seq = record.seq,
             dm = record.dm,
             first = record.first,
@@ -937,7 +937,7 @@ impl Recorder {
             first_frame_painted_ms: since(clip.first_frame_painted),
         };
         tracing::debug!(
-            target: "gravecord::latency",
+            target: "phonyx::latency",
             seq = record.seq,
             shown_ms = record.shown_ms,
             probed_ms = record.probed_ms,
@@ -956,7 +956,7 @@ impl Recorder {
     pub fn video_started(&mut self, mut record: VideoRecord) {
         record.seq = self.next_seq();
         tracing::debug!(
-            target: "gravecord::latency",
+            target: "phonyx::latency",
             seq = record.seq,
             container = record.container,
             codec = record.codec,
@@ -2022,7 +2022,7 @@ pub fn report() -> Vec<String> {
         recorder.finish_open();
         lines = Some(recorder.report());
     });
-    lines.unwrap_or_else(|| vec!["latency off: set GRAVECORD_LATENCY=1".to_owned()])
+    lines.unwrap_or_else(|| vec!["latency off: set PHONYX_LATENCY=1".to_owned()])
 }
 
 /// The harness's `latency dump` lines.
@@ -2079,7 +2079,7 @@ mod tests {
         flush();
         assert!(RECORDER.lock().unwrap().is_none());
         assert!(LOG_FILE.lock().unwrap().is_none());
-        assert_eq!(report(), vec!["latency off: set GRAVECORD_LATENCY=1"]);
+        assert_eq!(report(), vec!["latency off: set PHONYX_LATENCY=1"]);
         assert!(dump().is_empty());
     }
 

@@ -9,8 +9,8 @@
 //! bounded; one that is unreadable, from another version, or too large is ignored, and the app starts as it does
 //! without a cache.
 //!
-//! A harness or inert run neither reads nor writes them unless it sets `GRAVECORD_CACHE=1`, so every capture starts
-//! the same; normal desktop runs use the cache by default unless `GRAVECORD_CACHE=0`.
+//! A harness or inert run neither reads nor writes them unless it sets `PHONYX_CACHE=1`, so every capture starts
+//! the same; normal desktop runs use the cache by default unless `PHONYX_CACHE=0`.
 
 use super::Root;
 use gpui::Context;
@@ -208,9 +208,9 @@ impl Cached {
 }
 
 /// Whether this run uses the cache: enabled by default on normal desktop launches unless
-/// `GRAVECORD_CACHE=0`, and disabled in tests, capture runs, or inert runs unless `GRAVECORD_CACHE=1`.
+/// `PHONYX_CACHE=0`, and disabled in tests, capture runs, or inert runs unless `PHONYX_CACHE=1`.
 pub(crate) fn enabled() -> bool {
-    match std::env::var("GRAVECORD_CACHE").as_deref() {
+    match std::env::var("PHONYX_CACHE").as_deref() {
         Ok("1") => true,
         Ok("0") => false,
         _ => !(cfg!(test) || crate::storage::is_capture_run() || crate::inert::on()),
@@ -1150,7 +1150,7 @@ impl Root {
             .iter()
             .filter(|(key, _)| kept_for_the_start(key))
             .count();
-        tracing::debug!(target: "gravecord::start", pictures = pictures.len(), kept, "start pictures read");
+        tracing::debug!(target: "phonyx::start", pictures = pictures.len(), kept, "start pictures read");
         for (key, bytes) in pictures {
             if !self.images.contains_key(&key) {
                 let format = super::image_format(&key, &bytes);
@@ -1637,7 +1637,7 @@ mod tests {
     #[test]
     fn zstd_ready_roundtrips_and_honors_decompression_cap() {
         let dir =
-            std::env::temp_dir().join(format!("gravecord-start-cache-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("phonyx-start-cache-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join(READY_FILE);
         save_ready_to(&path, &ready(), Some("10"));
@@ -1789,7 +1789,7 @@ mod tests {
 
     #[test]
     fn no_run_uses_the_cache_unless_it_asks() {
-        if std::env::var("GRAVECORD_CACHE").is_err() {
+        if std::env::var("PHONYX_CACHE").is_err() {
             assert!(!enabled());
         }
     }
@@ -1825,7 +1825,7 @@ mod tests {
         assert_eq!(fresh.users[&2].avatar.as_deref(), Some("av2"));
 
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-wishlist-cache-test-{}",
+            "phonyx-wishlist-cache-test-{}",
             std::process::id()
         ));
         let _ = std::fs::create_dir_all(&dir);
@@ -1857,7 +1857,7 @@ mod tests {
     #[test]
     fn compressed_ready_jobs_roundtrip_dm_and_settings_patches() {
         let dir =
-            std::env::temp_dir().join(format!("gravecord-ready-store-test-{}", std::process::id()));
+            std::env::temp_dir().join(format!("phonyx-ready-store-test-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let path = dir.join(READY_FILE);
         let trimmed = trim_ready(&ready(), Some("10")).unwrap();

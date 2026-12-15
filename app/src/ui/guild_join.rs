@@ -379,7 +379,7 @@ impl Root {
                 if let Some(modal) = self.invite_accept.as_mut() {
                     modal.target = super::invite_accept::InviteTarget::Guild {
                         guild_id: self.guild,
-                        guild_name: "gravecord fixture".to_owned(),
+                        guild_name: "phonyx fixture".to_owned(),
                         inviter_name: None,
                         online: Some(18),
                         total: Some(64),

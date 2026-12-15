@@ -7,7 +7,7 @@ exclude = ["vendor", "third_party"]
 edition = "2024"
 publish = false
 license = "GPL-3.0-or-later"
-repository = "https://github.com/LoreanXavier/gravecord"
+repository = "https://github.com/7cf7231322/phonyx"
 
 [workspace.dependencies]
 anyhow = "1"
@@ -168,7 +168,7 @@ panic = "unwind"
 
 # Keep real-time rendering, audio/DSP, Lottie, and media codecs at full speed.
 # Phonix: the application itself is compiled for speed, not size.
-[profile.release.package.gravecord]
+[profile.release.package.phonyx]
 opt-level = 3
 [profile.release.package.gpui]
 opt-level = 3

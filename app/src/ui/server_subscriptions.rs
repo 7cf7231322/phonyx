@@ -719,7 +719,7 @@ impl Root {
             .stores
             .guild(guild_id)
             .map(|g| g.name.clone())
-            .unwrap_or_else(|| "Gravecord Creators".to_owned());
+            .unwrap_or_else(|| "Phonyx Creators".to_owned());
         let sample_tiers = vec![
             StorefrontTier {
                 id: "tier_1".to_owned(),

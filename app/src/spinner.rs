@@ -1,5 +1,5 @@
 //! The connecting and updater screen's spinner: an embedded 60 fps animated WebP loop of the
-//! Gravecord gravestone emerging from a sculpted graveyard soil mound, snapping its eyes open,
+//! Phonyx gravestone emerging from a sculpted graveyard soil mound, snapping its eyes open,
 //! blinking, and sinking back underground.
 //!
 //! Also keeps the lightweight MP4/H.264 box readers shared by `mp4_info`, `video_container`, and `gif_maker`.
@@ -9,8 +9,8 @@ use image::{AnimationDecoder, codecs::webp::WebPDecoder};
 use openh264::formats::YUVSource;
 use std::io::Cursor;
 
-/// Embedded 200 x 200 @ 60 fps transparent animated WebP for the Gravecord splash spinner.
-const SPINNER_WEBP: &[u8] = include_bytes!("../assets/branding/gravecord/spinner.webp");
+/// Embedded 200 x 200 @ 60 fps transparent animated WebP for the Phonyx splash spinner.
+const SPINNER_WEBP: &[u8] = include_bytes!("../assets/branding/phonyx/spinner.webp");
 #[cfg(test)]
 /// Canvas edge in pixels for the bundled loop (200 x 200).
 const SPINNER_SIZE: u32 = 200;
@@ -51,7 +51,7 @@ impl Clip {
     }
 }
 
-fn gravecord_clip() -> Option<Clip> {
+fn phonyx_clip() -> Option<Clip> {
     let decoder = WebPDecoder::new(Cursor::new(SPINNER_WEBP)).ok()?;
     let decoded = decoder.into_frames().collect_frames().ok()?;
     let first = decoded.first()?;
@@ -112,14 +112,14 @@ fn settle_cache(path: &std::path::Path, decoded: bool, cached: bool, bytes: &[u8
     }
 }
 
-/// Synchronously decodes the bundled Gravecord splash spinner clip (no network or CDN cache required).
+/// Synchronously decodes the bundled Phonyx splash spinner clip (no network or CDN cache required).
 pub fn load_cached() -> Option<Clip> {
-    gravecord_clip()
+    phonyx_clip()
 }
 
-/// Decodes the bundled Gravecord splash spinner clip on a blocking thread.
+/// Decodes the bundled Phonyx splash spinner clip on a blocking thread.
 pub async fn load(_client: &dc_http::Client) -> Option<Clip> {
-    tokio::task::spawn_blocking(gravecord_clip)
+    tokio::task::spawn_blocking(phonyx_clip)
         .await
         .ok()
         .flatten()
@@ -556,9 +556,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires the pinned clip path in GRAVECORD_SPINNER_TEST_FILE"]
+    #[ignore = "requires the pinned clip path in PHONYX_SPINNER_TEST_FILE"]
     fn pinned_clip_has_visible_frames() {
-        let file = std::env::var("GRAVECORD_SPINNER_TEST_FILE").unwrap();
+        let file = std::env::var("PHONYX_SPINNER_TEST_FILE").unwrap();
         let clip = decode(&std::fs::read(file).unwrap()).unwrap();
         assert_eq!((clip.width, clip.height), (400, 400));
         assert_eq!(clip.frames.len(), 64);
@@ -675,7 +675,7 @@ mod cache_tests {
 
     #[test]
     fn a_cache_write_replaces_the_file_whole_and_leaves_no_temporary() {
-        let dir = std::env::temp_dir().join(format!("gravecord-spinner-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("phonyx-spinner-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("clip.mp4");
         write_atomic(&path, b"first").unwrap();
@@ -723,8 +723,8 @@ mod cache_tests {
     }
 
     #[test]
-    fn gravecord_soil_spinner_decodes_all_frames_without_edge_clipping() {
-        let clip = super::gravecord_clip().expect("gravecord spinner clip decodes");
+    fn phonyx_soil_spinner_decodes_all_frames_without_edge_clipping() {
+        let clip = super::phonyx_clip().expect("phonyx spinner clip decodes");
         assert_eq!(clip.width, super::SPINNER_SIZE);
         assert_eq!(clip.height, super::SPINNER_SIZE);
         assert_eq!(clip.frames.len(), super::SPINNER_FRAMES);

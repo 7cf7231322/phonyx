@@ -104,11 +104,11 @@ pub(in crate::ui) enum SystemShell {
 
 impl Default for SystemShell {
     /// Native in a normal build. A test or capture build records, its save dialog choosing a file in the folder
-    /// `GRAVECORD_EXPORT_DIR` names when a capture run sets it, and cancelling otherwise.
+    /// `PHONYX_EXPORT_DIR` names when a capture run sets it, and cancelling otherwise.
     fn default() -> Self {
         #[cfg(any(test, feature = "capture"))]
         {
-            let answer = std::env::var_os("GRAVECORD_EXPORT_DIR")
+            let answer = std::env::var_os("PHONYX_EXPORT_DIR")
                 .filter(|_| cfg!(feature = "capture"))
                 .map(|dir| Answer::Path(PathBuf::from(dir).join(RECORDED_NAME)))
                 .unwrap_or_default();
@@ -124,7 +124,7 @@ impl Default for SystemShell {
     }
 }
 
-/// The file a capture run's recorded save dialog picks inside `GRAVECORD_EXPORT_DIR`.
+/// The file a capture run's recorded save dialog picks inside `PHONYX_EXPORT_DIR`.
 #[cfg(any(test, feature = "capture"))]
 const RECORDED_NAME: &str = "exported.mp4";
 

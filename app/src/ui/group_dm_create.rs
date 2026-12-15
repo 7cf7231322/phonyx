@@ -935,7 +935,7 @@ impl Root {
         cx: &mut Context<Self>,
     ) -> String {
         if !crate::inert::on() {
-            return "needs GRAVECORD_INERT=1".into();
+            return "needs PHONYX_INERT=1".into();
         }
         let picked: Vec<Id> = picked
             .split(',')

@@ -370,7 +370,7 @@ impl Root {
         }
         // Headless runs set this so a scripted click can never change the account's visible status.
         #[cfg(feature = "capture")]
-        if std::env::var_os("GRAVECORD_NO_SETTINGS_WRITE").is_some() {
+        if std::env::var_os("PHONYX_NO_SETTINGS_WRITE").is_some() {
             return;
         }
         let _ = self.requests.send(Request::Rest {

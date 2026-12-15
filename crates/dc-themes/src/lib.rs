@@ -1,8 +1,8 @@
-//! Pure-Rust BetterDiscord / Vencord `.theme.css` and QuickCSS engine for gravecord.
+//! Pure-Rust BetterDiscord / Vencord `.theme.css` and QuickCSS engine for phonyx.
 //!
 //! Compiles standard `.theme.css` files, `@import` chains, modern CSS Color 4/5 (`oklch`, `oklab`,
 //! `color-mix`, `hsl`, `rgb`, `var()`, `calc()`, `@container style(...)`), `@font-face` declarations,
-//! background wallpapers/gradients, and the floating-panel geometry of the main window (`layout`) into gravecord's
+//! background wallpapers/gradients, and the floating-panel geometry of the main window (`layout`) into phonyx's
 //! native GPUI theme token table.
 
 pub mod aliases;

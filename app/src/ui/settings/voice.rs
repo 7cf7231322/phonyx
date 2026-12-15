@@ -62,7 +62,7 @@ const AUTO_THRESHOLD_STORED: &str = "audio.auto_threshold";
 const ADVANCED_STORED: &str = "audio.advanced_voice_activity";
 const DELAY_STORED: &str = "audio.push_to_talk_delay";
 const SHORTCUT_STORED: &str = "audio.push_to_talk_shortcut";
-/// gravecord's own: the lone mouse button of the push to talk keybind is hidden from other apps.
+/// phonyx's own: the lone mouse button of the push to talk keybind is hidden from other apps.
 const HIDE_BUTTON_STORED: &str = "audio.push_to_talk_hide_mouse_button";
 const AGC_STORED: &str = "audio.automatic_gain_control";
 const SOUNDBOARD_VOLUME_STORED: &str = "audio.soundboard_volume";
@@ -127,8 +127,8 @@ static DELAY_ROW: Node = Node::Custom {
     key: RELEASE_DELAY,
     height: 68.,
 };
-/// gravecord's own switch under the keybind, not in the official client: the generated pages stay as captured.
-pub(super) const HIDE_BUTTON: &str = "gravecord_ptt_hide_mouse_button";
+/// phonyx's own switch under the keybind, not in the official client: the generated pages stay as captured.
+pub(super) const HIDE_BUTTON: &str = "phonyx_ptt_hide_mouse_button";
 static HIDE_BUTTON_ROW: Node = Node::Switch {
     key: HIDE_BUTTON,
     label: "Hide this mouse button from other apps (the browser won't go back or forward)",
@@ -199,7 +199,7 @@ pub(super) struct Stored {
     pub hide_mouse_button: bool,
     pub echo: bool,
     pub suppression: usize,
-    /// gravecord's Reduce Room Echo.
+    /// phonyx's Reduce Room Echo.
     pub room_echo: bool,
     pub agc: bool,
 }
@@ -242,7 +242,7 @@ pub(super) struct Effective {
 impl Stored {
     /// `e7[activeInputProfile ?? CUSTOM]` over the stored values. Voice Isolation forces automatic sensitivity with
     /// Krisp's VAD, echo cancellation, Krisp and AGC; Studio forces voice activity at -84 dB with everything off.
-    /// Reduce Room Echo is gravecord's own and off under both presets, which choose all processing themselves.
+    /// Reduce Room Echo is phonyx's own and off under both presets, which choose all processing themselves.
     pub fn effective(&self) -> Effective {
         let mut effective = Effective {
             push_to_talk: self.push_to_talk,

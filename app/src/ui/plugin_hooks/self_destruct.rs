@@ -8,13 +8,22 @@ use crate::net::Request;
 use crate::plugins;
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, prelude::*, px};
 use serde_json::Value;
+use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 
 const ID: &str = "SelfDestruct";
 const KEY: &str = "phonyx-destruct";
 
 static ARMED: AtomicBool = AtomicBool::new(false);
+
+/// Sends made while armed, `nonce -> delay in seconds`, fixed when the message was submitted. Whoever learns the
+/// real message id first (gateway echo or REST answer) takes the entry, so a message is scheduled at most once.
+fn captured() -> &'static Mutex<HashMap<String, u64>> {
+    static CAPTURED: OnceLock<Mutex<HashMap<String, u64>>> = OnceLock::new();
+    CAPTURED.get_or_init(|| Mutex::new(HashMap::new()))
+}
 
 fn on() -> bool {
     !plugins::bypassed() && plugins::on(ID)
@@ -28,17 +37,56 @@ fn delay() -> u64 {
 }
 
 impl Root {
-    /// The echo of a message this window sent.
-    pub(in crate::ui) fn self_destruct_sent(&mut self, data: &Value, cx: &mut Context<Self>) {
+    /// A message is being submitted: remembers whether it was sent armed, and with which delay.
+    pub(in crate::ui) fn self_destruct_capture(&mut self, nonce: &str) {
         if !on() || !ARMED.load(Ordering::Relaxed) {
             return;
         }
-        let (Some(channel), Some(message)) = (data["channel_id"].as_str(), data["id"].as_str())
-        else {
+        let wait = delay();
+        if let Ok(mut map) = captured().lock() {
+            map.entry(nonce.to_owned()).or_insert(wait);
+        }
+    }
+
+    /// The send of `nonce` ended without a message: its captured state is dropped.
+    pub(in crate::ui) fn self_destruct_forget(&mut self, nonce: &str) {
+        if let Ok(mut map) = captured().lock() {
+            map.remove(nonce);
+        }
+    }
+
+    /// The echo of a message this window sent.
+    pub(in crate::ui) fn self_destruct_sent(&mut self, data: &Value, cx: &mut Context<Self>) {
+        let (Some(nonce), Some(channel), Some(message)) = (
+            data["nonce"].as_str(),
+            data["channel_id"].as_str(),
+            data["id"].as_str(),
+        ) else {
             return;
         };
+        self.self_destruct_schedule(nonce, channel, message, cx);
+    }
+
+    /// Deletes the message after the delay captured at its submission, once: the entry is taken.
+    pub(in crate::ui) fn self_destruct_schedule(
+        &mut self,
+        nonce: &str,
+        channel: &str,
+        message: &str,
+        cx: &mut Context<Self>,
+    ) {
+        let taken = match captured().lock() {
+            Ok(mut map) => map.remove(nonce),
+            Err(_) => None,
+        };
+        let Some(seconds) = taken else {
+            return;
+        };
+        if !on() {
+            return;
+        }
         let route = format!("/channels/{channel}/messages/{message}");
-        let wait = Duration::from_secs(delay());
+        let wait = Duration::from_secs(seconds);
         plugins::note(ID);
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(wait).await;

@@ -24,7 +24,7 @@ const SUBCLASS_ID: usize = 1;
 
 fn setup_quit_message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
-    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("gravecord.QuitForSetup")) })
+    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("phonyx.QuitForSetup")) })
 }
 struct State {
     ready: bool,
@@ -102,11 +102,11 @@ fn message() -> u32 {
 }
 fn restore_message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
-    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("gravecord.RestoreWindow")) })
+    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("phonyx.RestoreWindow")) })
 }
 fn hide_message() -> u32 {
     static MESSAGE: OnceLock<u32> = OnceLock::new();
-    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("gravecord.HideWindow")) })
+    *MESSAGE.get_or_init(|| unsafe { RegisterWindowMessageW(w!("phonyx.HideWindow")) })
 }
 pub(super) fn restore(window: &gpui::Window) {
     let Some(hwnd) = hwnd(window) else {

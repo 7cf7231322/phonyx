@@ -2523,7 +2523,7 @@ col.child(gpui::deferred(div()
                 if guilds.is_empty() {
                     guilds.push(EligibleSubGuild {
                         id: 1,
-                        name: "gravecord fixture".to_owned(),
+                        name: "phonyx fixture".to_owned(),
                         is_current: true,
                     });
                 }

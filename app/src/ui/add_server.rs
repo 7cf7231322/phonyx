@@ -1666,7 +1666,7 @@ impl Root {
                 "nuf-complete: closed".to_owned()
             }
             _ => {
-                self.nuf_complete_guild = Some("Gravecord HQ".to_owned());
+                self.nuf_complete_guild = Some("Phonyx HQ".to_owned());
                 cx.notify();
                 "nuf-complete: open".to_owned()
             }

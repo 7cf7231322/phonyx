@@ -9,7 +9,7 @@
 //! volume 0.4), and the Preview Sound links do not.
 //!
 //! The files are not bundled: each is fetched once from `https://discord.com/assets/<file>`, kept under
-//! `%LOCALAPPDATA%\gravecord\sounds` and decoded in memory. Capture runs play nothing and fetch nothing; they only keep a
+//! `%LOCALAPPDATA%\phonyx\sounds` and decoded in memory. Capture runs play nothing and fetch nothing; they only keep a
 //! trace of what would have played, for the harness.
 
 mod table;
@@ -442,7 +442,7 @@ pub(crate) fn play_decoded(decoded: Arc<Decoded>, volume: f32) -> Handle {
     let handle = Handle::new();
     if streamer_sounds_disabled()
         || storage::is_capture_run()
-        || std::env::var_os("GRAVECORD_INERT").is_some()
+        || std::env::var_os("PHONYX_INERT").is_some()
     {
         return handle;
     }
@@ -518,7 +518,7 @@ pub(crate) fn play_external_cached(cache_name: &str, url: &str, volume: f32) -> 
     let handle = Handle::new();
     if streamer_sounds_disabled()
         || storage::is_capture_run()
-        || std::env::var_os("GRAVECORD_INERT").is_some()
+        || std::env::var_os("PHONYX_INERT").is_some()
     {
         return handle;
     }
@@ -534,7 +534,7 @@ pub(crate) fn play_external_cached(cache_name: &str, url: &str, volume: f32) -> 
     let fetch_url = url.to_owned();
     let waiting = handle.clone();
     let _ = std::thread::Builder::new()
-        .name("gravecord-plugin-sound".into())
+        .name("phonyx-plugin-sound".into())
         .spawn(move || {
             if let Ok(decoded) = load_external_cached(&cache_key, &fetch_url)
                 && !waiting.is_stopped()
@@ -553,7 +553,7 @@ pub(crate) fn play_external_loop(cache_name: &str, url: &str, initial_gain: f32)
     keep_loop(session(), &handle);
     if streamer_sounds_disabled()
         || storage::is_capture_run()
-        || std::env::var_os("GRAVECORD_INERT").is_some()
+        || std::env::var_os("PHONYX_INERT").is_some()
     {
         return handle;
     }
@@ -569,7 +569,7 @@ pub(crate) fn play_external_loop(cache_name: &str, url: &str, initial_gain: f32)
     let fetch_url = url.to_owned();
     let waiting = handle.clone();
     let _ = std::thread::Builder::new()
-        .name("gravecord-loop-sound".into())
+        .name("phonyx-loop-sound".into())
         .spawn(move || {
             let decoded = if let Some(bytes) =
                 external_disk_path(&cache_key).and_then(|p| std::fs::read(p).ok())
@@ -649,7 +649,7 @@ fn play_local_file(
     let path_buf = path.to_path_buf();
     let waiting = handle.clone();
     let _ = std::thread::Builder::new()
-        .name("gravecord-custom-sound".into())
+        .name("phonyx-custom-sound".into())
         .spawn(move || {
             let Ok(bytes) = std::fs::read(&path_buf) else {
                 return;
@@ -682,7 +682,7 @@ fn play_inner(sound: &str, mut volume: f32, output: Output, looped: bool) -> Han
     if let Ok(mut list) = trace().lock() {
         list.push(sound.to_owned());
     }
-    if storage::is_capture_run() || std::env::var_os("GRAVECORD_INERT").is_some() {
+    if storage::is_capture_run() || std::env::var_os("PHONYX_INERT").is_some() {
         return handle;
     }
     let mut name = pack_sound(current_pack(), sound).to_owned();
@@ -710,7 +710,7 @@ fn play_inner(sound: &str, mut volume: f32, output: Output, looped: bool) -> Han
     }
     let waiting = handle.clone();
     let spawned = std::thread::Builder::new()
-        .name("gravecord-sound".into())
+        .name("phonyx-sound".into())
         .spawn(move || match load(file) {
             Ok(decoded) => {
                 let decoded = Arc::new(decoded);
@@ -836,7 +836,7 @@ pub fn end_session() {
 
 /// Pre-fetches core voice, stream, and ring sounds in the background once per process when audio is active.
 pub fn prefetch_call_sounds() {
-    if cfg!(test) || storage::is_capture_run() || std::env::var_os("GRAVECORD_INERT").is_some() {
+    if cfg!(test) || storage::is_capture_run() || std::env::var_os("PHONYX_INERT").is_some() {
         return;
     }
     static ONCE: Once = Once::new();
@@ -858,7 +858,7 @@ pub fn prefetch_call_sounds() {
             "disconnect",
         ];
         let _ = std::thread::Builder::new()
-            .name("gravecord-sound-prefetch".into())
+            .name("phonyx-sound-prefetch".into())
             .spawn(|| {
                 let pack = current_pack();
                 for sound in CALL_SOUNDS {
@@ -1262,7 +1262,7 @@ mod tests {
     }
 
     /// Fetches the sounds the Voice & Video list names from discord.com, decodes them and checks what comes out. It
-    /// plays nothing. Needs the network, so it only runs when asked: `cargo test -p gravecord -- --ignored real_sounds`.
+    /// plays nothing. Needs the network, so it only runs when asked: `cargo test -p phonyx -- --ignored real_sounds`.
     #[test]
     #[ignore = "fetches from discord.com"]
     fn real_sounds_download_and_decode() {

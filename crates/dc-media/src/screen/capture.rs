@@ -95,10 +95,10 @@ const CLOSE_FLUSH_TIMEOUT: Duration = Duration::from_millis(50);
 /// Discard an unconsumed VPE preview slot if it sat idle longer than this (e.g. across the 5-minute upload interval).
 const PREVIEW_STALE_AGE: Duration = Duration::from_secs(2);
 
-/// Whether zero-copy GPU WGC -> NV12 -> Media Foundation H.264 encoding is enabled (`GRAVECORD_GPU_ENCODE=0` forces
+/// Whether zero-copy GPU WGC -> NV12 -> Media Foundation H.264 encoding is enabled (`PHONYX_GPU_ENCODE=0` forces
 /// the CPU readback path for debugging or fallback).
 pub(crate) fn gpu_encode_enabled() -> bool {
-    std::env::var("GRAVECORD_GPU_ENCODE")
+    std::env::var("PHONYX_GPU_ENCODE")
         .map(|value| value.trim() != "0")
         .unwrap_or(true)
 }

@@ -147,7 +147,7 @@ fn answer_lines(chars: usize) -> f32 {
     chars.div_ceil(100).max(1) as f32
 }
 
-/// "gravecord fixture" as "gf": the first letter of each word.
+/// "phonyx fixture" as "gf": the first letter of each word.
 /// Where the closed FAQ list ends: 48px under its heading, nine 46px questions (`listItem_EVXXpI`: 12px padding and a
 /// 1px border around a 20px line) 4px apart.
 fn faq_list_bottom(faq_head: f32) -> f32 {

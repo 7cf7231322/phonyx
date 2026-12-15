@@ -198,7 +198,7 @@ impl Root {
         use crate::branding::{self, IconSet};
         let selected = branding::selected();
         let options = [
-            (IconSet::Gravecord, "Gravecord"),
+            (IconSet::Phonyx, "Phonyx"),
             (IconSet::Original, dc_intl::tr("Original")),
         ]
         .into_iter()
@@ -234,9 +234,9 @@ impl Root {
             .child(div().font_weight(FontWeight(600.)).child("Icon Set"))
             .child(div().text_size(px(14.)).line_height(px(18.)).text_color(color("--text-subtle"))
                 .child(if cfg!(windows) {
-                    "Choose Gravecord or original icons. Windows shortcuts keep the Gravecord icon."
+                    "Choose Phonyx or original icons. Windows shortcuts keep the Phonyx icon."
                 } else {
-                    "Choose Gravecord or original icons. The app menu entry keeps the Gravecord icon."
+                    "Choose Phonyx or original icons. The app menu entry keeps the Phonyx icon."
                 }))
             .child(div().flex().gap(px(12.)).children(options)).into_any_element()
     }
@@ -553,11 +553,9 @@ impl Root {
     /// The picture the server rail's Home button wears instead of Clyde (`nd` of module 396655): the in-app icon
     /// worn now, once it is not the default one and its picture has arrived.
     pub(in crate::ui) fn rail_app_icon(&self) -> Option<Arc<Image>> {
-        let index = self.app_icon_selected();
-        if index == 0 {
-            return None;
-        }
-        self.images.get(&app_icon_key(index)).cloned()
+        // Phonyx always wears its own flame on the Home button. The in-app icon an account picked on Discord's side
+        // (the Discord ghost on a blurple tile) is not shown here.
+        None
     }
 
     /// Asks for the stored in-app icon's picture, so the Home button can wear it before Appearance ever opens.

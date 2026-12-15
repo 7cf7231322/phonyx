@@ -719,8 +719,8 @@ pub(super) fn suppression(index: usize) -> dc_voice::Suppression {
     }
 }
 
-/// gravecord's own switch under Echo Cancellation, not in the official client (`dc_voice`'s `dereverb.rs`). The generated pages stay as captured; it is drawn after the row it follows.
-pub(in crate::ui) const ROOM_ECHO_KEY: &str = "gravecord_reduce_room_echo";
+/// phonyx's own switch under Echo Cancellation, not in the official client (`dc_voice`'s `dereverb.rs`). The generated pages stay as captured; it is drawn after the row it follows.
+pub(in crate::ui) const ROOM_ECHO_KEY: &str = "phonyx_reduce_room_echo";
 #[cfg(test)]
 const ROOM_ECHO_AFTER: &str = "voice_echo_cancellation_setting";
 pub(super) static ROOM_ECHO: Node = Node::Switch {
@@ -2022,7 +2022,7 @@ mod voice_tests {
         assert_eq!(suppression(2), dc_voice::Suppression::None);
     }
 
-    /// gravecord's switch sits right after Echo Cancellation, off unless turned on.
+    /// phonyx's switch sits right after Echo Cancellation, off unless turned on.
     #[test]
     fn room_echo_follows_echo_cancellation() {
         assert_eq!(ROOM_ECHO_AFTER, "voice_echo_cancellation_setting");

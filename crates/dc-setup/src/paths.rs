@@ -5,8 +5,8 @@ use std::path::{Component, Path, PathBuf};
 /// Name of the install record written next to the program: the files, shortcuts and registry key it created.
 pub const MANIFEST: &str = "install.manifest";
 pub const UNINSTALLER: &str = "uninstall.exe";
-pub const DEFAULT_KEY: &str = "gravecord";
-pub const DEFAULT_SHORTCUT: &str = "gravecord";
+pub const DEFAULT_KEY: &str = "phonyx";
+pub const DEFAULT_SHORTCUT: &str = "phonyx";
 
 /// A payload path: relative, `/` separated, with only plain names in it.
 pub fn safe_relative(path: &str) -> Option<PathBuf> {
@@ -24,15 +24,15 @@ pub fn safe_relative(path: &str) -> Option<PathBuf> {
 }
 
 pub fn default_install_dir(local_app_data: &Path) -> PathBuf {
-    local_app_data.join("Programs").join("gravecord")
+    local_app_data.join("Programs").join("phonyx")
 }
 
-/// The folder the files actually go to. A folder picked by hand that already holds other things gets a `gravecord`
+/// The folder the files actually go to. A folder picked by hand that already holds other things gets a `phonyx`
 /// folder inside it, so choosing Documents never scatters the program there. `has_content` tells whether the folder
 /// exists with entries in it; `has_manifest` whether it is an earlier install of ours.
 pub fn resolve_install_dir(chosen: &Path, has_content: bool, has_manifest: bool) -> PathBuf {
     if has_content && !has_manifest {
-        chosen.join("gravecord")
+        chosen.join("phonyx")
     } else {
         chosen.to_owned()
     }
@@ -91,7 +91,7 @@ pub fn is_within(path: &Path, root: &Path) -> bool {
 /// Places the installer must never write into besides the system's own folders.
 #[derive(Debug, Default)]
 pub struct Protected {
-    /// `%LOCALAPPDATA%\gravecord`, where settings and sign-in live; the uninstaller may delete it.
+    /// `%LOCALAPPDATA%\phonyx`, where settings and sign-in live; the uninstaller may delete it.
     pub data_dirs: Vec<PathBuf>,
     /// The user-profile root, and the folder holding all profiles.
     pub profile: Option<PathBuf>,
@@ -104,7 +104,7 @@ impl Protected {
         let var = |name: &str| std::env::var_os(name).map(PathBuf::from);
         Self {
             data_dirs: var("LOCALAPPDATA")
-                .map(|dir| dir.join("gravecord"))
+                .map(|dir| dir.join("phonyx"))
                 .into_iter()
                 .collect(),
             profile: var("USERPROFILE"),
@@ -176,7 +176,7 @@ fn check_spelling(dir: &Path, protected: &Protected) -> Result<(), String> {
     for data in &protected.data_dirs {
         if is_within(dir, &canonical_lenient(data)) {
             return Err(format!(
-                "{} holds your gravecord settings and sign-in; pick another folder.",
+                "{} holds your phonyx settings and sign-in; pick another folder.",
                 data.display()
             ));
         }
@@ -185,7 +185,7 @@ fn check_spelling(dir: &Path, protected: &Protected) -> Result<(), String> {
 }
 
 /// The folder the files go to for a folder chosen by hand (the picker, or `--dir` in silent mode): checked, then
-/// given a `gravecord` subfolder when it already holds other things, then checked again.
+/// given a `phonyx` subfolder when it already holds other things, then checked again.
 pub fn resolve_from_disk(chosen: &Path) -> Result<PathBuf, String> {
     resolve_against(chosen, &Protected::from_env())
 }
@@ -212,7 +212,7 @@ pub struct Options {
     pub purge_data: bool,
     pub reg_key: Option<String>,
     pub shortcut_name: Option<String>,
-    /// Overrides `%LOCALAPPDATA%\gravecord` as the folder the uninstaller may offer to delete.
+    /// Overrides `%LOCALAPPDATA%\phonyx` as the folder the uninstaller may offer to delete.
     pub data_dir: Option<PathBuf>,
     /// Renders the window, saves a PNG and exits.
     pub screenshot: Option<PathBuf>,
@@ -410,7 +410,7 @@ mod tests {
     fn default_location_is_under_programs() {
         assert_eq!(
             default_install_dir(Path::new(r"C:\Users\x\AppData\Local")),
-            PathBuf::from(r"C:\Users\x\AppData\Local\Programs\gravecord")
+            PathBuf::from(r"C:\Users\x\AppData\Local\Programs\phonyx")
         );
     }
 
@@ -419,7 +419,7 @@ mod tests {
         let docs = Path::new(r"C:\Users\x\Documents");
         assert_eq!(
             resolve_install_dir(docs, true, false),
-            docs.join("gravecord")
+            docs.join("phonyx")
         );
         assert_eq!(resolve_install_dir(docs, false, false), docs);
         assert_eq!(resolve_install_dir(docs, true, true), docs);
@@ -429,13 +429,13 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn install_dir_checks() {
-        assert!(check_install_dir(Path::new(r"C:\Users\x\Apps\gravecord")).is_ok());
-        assert!(check_install_dir(Path::new(r"D:\games\gravecord")).is_ok());
+        assert!(check_install_dir(Path::new(r"C:\Users\x\Apps\phonyx")).is_ok());
+        assert!(check_install_dir(Path::new(r"D:\games\phonyx")).is_ok());
         for bad in [
-            r"gravecord",
+            r"phonyx",
             r"C:\",
             r"C:\Windows",
-            r"c:\program files\gravecord",
+            r"c:\program files\phonyx",
             r"C:\Program Files (x86)",
             r"C:\a\..\b",
         ] {
@@ -524,7 +524,7 @@ mod tests {
 
     #[test]
     fn test_names_are_plain() {
-        assert!(plain_name("gravecord-test"));
+        assert!(plain_name("phonyx-test"));
         assert!(!plain_name("a\\b"));
         assert!(!plain_name(""));
     }
@@ -532,7 +532,7 @@ mod tests {
     #[cfg(windows)]
     fn protected() -> Protected {
         Protected {
-            data_dirs: vec![PathBuf::from(r"C:\Users\x\AppData\Local\gravecord")],
+            data_dirs: vec![PathBuf::from(r"C:\Users\x\AppData\Local\phonyx")],
             profile: Some(PathBuf::from(r"C:\Users\x")),
             system: vec![PathBuf::from(r"C:\Windows")],
         }
@@ -544,8 +544,8 @@ mod tests {
     fn data_folder_profile_root_drives_and_system_folders_are_refused() {
         let protected = protected();
         for bad in [
-            r"C:\Users\x\AppData\Local\gravecord",
-            r"c:/users/X/appdata/local/GRAVECORD/inner",
+            r"C:\Users\x\AppData\Local\phonyx",
+            r"c:/users/X/appdata/local/PHONYX/inner",
             r"C:\Users\x",
             r"c:\users\x\\",
             r"C:\Users",
@@ -553,7 +553,7 @@ mod tests {
             r"C:\",
             r"D:\",
             r"C:\Windows\System32",
-            r"C:\Program Files\gravecord",
+            r"C:\Program Files\phonyx",
         ] {
             assert!(
                 check_install_dir_against(Path::new(bad), &protected).is_err(),
@@ -561,9 +561,9 @@ mod tests {
             );
         }
         for good in [
-            r"C:\Users\x\Documents\gravecord",
-            r"C:\Users\x\AppData\Local\Programs\gravecord",
-            r"C:\Users\x\AppData\Local\gravecord2",
+            r"C:\Users\x\Documents\phonyx",
+            r"C:\Users\x\AppData\Local\Programs\phonyx",
+            r"C:\Users\x\AppData\Local\phonyx2",
             r"D:\apps\ünï code",
         ] {
             assert!(
@@ -576,13 +576,13 @@ mod tests {
     // Windows paths: drive letters, backslashes and the system folders.
     #[cfg(windows)]
     #[test]
-    fn silent_style_resolution_appends_gravecord_to_a_busy_folder_and_refuses_the_rest() {
+    fn silent_style_resolution_appends_phonyx_to_a_busy_folder_and_refuses_the_rest() {
         let base = std::env::temp_dir().join(format!("gc-resolve-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&base);
         let docs = base.join("Documents");
         std::fs::create_dir_all(&docs).unwrap();
         let protected = Protected {
-            data_dirs: vec![base.join("Local").join("gravecord")],
+            data_dirs: vec![base.join("Local").join("phonyx")],
             profile: Some(base.clone()),
             system: vec![],
         };
@@ -592,21 +592,21 @@ mod tests {
             resolve_against(&base.join("Fresh"), &protected).unwrap(),
             base.join("Fresh")
         );
-        // Busy folder: gets a gravecord subfolder.
+        // Busy folder: gets a phonyx subfolder.
         std::fs::write(docs.join("report.txt"), "x").unwrap();
         assert_eq!(
             resolve_against(&docs, &protected).unwrap(),
-            docs.join("gravecord")
+            docs.join("phonyx")
         );
         // An earlier install of ours is reused.
         std::fs::write(docs.join(MANIFEST), "version 1\n").unwrap();
         assert_eq!(resolve_against(&docs, &protected).unwrap(), docs);
         // The folder holding the data folder resolves into the data folder and is refused; so is the profile root.
         let local = base.join("Local");
-        std::fs::create_dir_all(local.join("gravecord")).unwrap();
+        std::fs::create_dir_all(local.join("phonyx")).unwrap();
         std::fs::write(local.join("other"), "x").unwrap();
         assert!(resolve_against(&local, &protected).is_err());
-        assert!(resolve_against(&local.join("gravecord"), &protected).is_err());
+        assert!(resolve_against(&local.join("phonyx"), &protected).is_err());
         assert!(resolve_against(&base, &protected).is_err());
         let _ = std::fs::remove_dir_all(&base);
     }

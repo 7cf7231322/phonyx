@@ -2,7 +2,7 @@
 //!
 //! Consumer GPUs limit concurrent hardware decode sessions (NVDEC / DXVA surface pools). Live call streams and VOD
 //! players on the same DXGI adapter share one strict-cap [`HwSlotTable`] (`DEFAULT_HW_DECODE_SLOTS = 4`, configurable
-//! via `GRAVECORD_HW_DECODE_SLOTS`; `"0"` disables tracked hardware admission).
+//! via `PHONYX_HW_DECODE_SLOTS`; `"0"` disables tracked hardware admission).
 //!
 //! Higher-resolution streams rank first (`pixels DESC`), incumbents win ties to prevent thrashing (`holds_hw DESC`),
 //! and older streams break remaining ties (`stream_id ASC`). Eviction and promotion happen strictly at keyframe
@@ -34,7 +34,7 @@ fn parse_slot_cap(raw: Option<&OsStr>) -> usize {
 
 pub(super) fn configured_slot_cap() -> usize {
     static CAP: OnceLock<usize> = OnceLock::new();
-    *CAP.get_or_init(|| parse_slot_cap(std::env::var_os("GRAVECORD_HW_DECODE_SLOTS").as_deref()))
+    *CAP.get_or_init(|| parse_slot_cap(std::env::var_os("PHONYX_HW_DECODE_SLOTS").as_deref()))
 }
 
 pub(super) fn global() -> &'static Arc<HwSlotTable> {

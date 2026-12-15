@@ -109,7 +109,7 @@ fn official_gate(probability: &[f32], activation: f32) -> Vec<bool> {
         .collect()
 }
 
-/// gravecord's gate as it is: a verdict per 20 ms (the higher half), open while any of the last ten was speech and
+/// phonyx's gate as it is: a verdict per 20 ms (the higher half), open while any of the last ten was speech and
 /// ten frames after.
 fn current_gate(probability: &[f32], activation: f32) -> Vec<bool> {
     let mut history = [false; 10];

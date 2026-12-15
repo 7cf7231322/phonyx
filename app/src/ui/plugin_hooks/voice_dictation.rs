@@ -10,6 +10,8 @@ use dc_voice::voice_recorder::Recorder;
 use gpui::{AnyElement, Context, IntoElement, ParentElement, Styled, div, prelude::*, px};
 use serde_json::Value;
 use std::cell::RefCell;
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 const ID: &str = "VoiceDictation";
 const KEY: &str = "phonix-dictation";
@@ -22,7 +24,12 @@ thread_local! {
     static RECORDING: RefCell<Option<Recorder>> = const { RefCell::new(None) };
     /// The channel open when the recording in progress, or the one being transcribed, was started.
     static SPOKEN_IN: std::cell::Cell<Option<u64>> = const { std::cell::Cell::new(None) };
+    /// Transcriptions in flight, by response key: the channel each was spoken in and its temp file.
+    static PENDING: RefCell<HashMap<String, (Option<u64>, std::path::PathBuf)>> =
+        RefCell::new(HashMap::new());
 }
+
+static REQUESTS: AtomicU64 = AtomicU64::new(1);
 
 fn on() -> bool {
     !plugins::bypassed() && plugins::on(ID)
@@ -36,8 +43,9 @@ fn setting(key: &str) -> String {
         .to_owned()
 }
 
-fn audio_file() -> std::path::PathBuf {
-    std::env::temp_dir().join("phonix-dictation.ogg")
+/// A temp file of its own for one recording, never shared between requests.
+fn audio_file(id: u64) -> std::path::PathBuf {
+    std::env::temp_dir().join(format!("phonyx-dictation-{}-{id}.ogg", std::process::id()))
 }
 
 impl Root {
@@ -71,11 +79,15 @@ impl Root {
                 return;
             }
         };
-        let path = audio_file();
+        let id = REQUESTS.fetch_add(1, Ordering::Relaxed);
+        let spoken_in = SPOKEN_IN.take();
+        let path = audio_file(id);
         if std::fs::write(&path, recording.file).is_err() {
+            let _ = std::fs::remove_file(&path);
             self.put_app_toast("Dictée non enregistrée.".to_owned(), false, cx);
             return;
         }
+        let key = format!("{KEY}-{id}");
         let mut parts = vec![("model".to_owned(), ServicePart::Text(MODEL.to_owned()))];
         let language = setting("language");
         if !language.is_empty() {
@@ -84,20 +96,25 @@ impl Root {
         parts.push((
             "file".to_owned(),
             ServicePart::File {
-                path,
+                path: path.clone(),
                 name: "dictation.ogg".to_owned(),
                 mime: "audio/ogg".to_owned(),
             },
         ));
         crate::plugins::note(ID);
-        let _ = self.requests.send(Request::PluginService {
-            key: KEY.to_owned(),
+        PENDING.with(|map| map.borrow_mut().insert(key.clone(), (spoken_in, path.clone())));
+        let sent = self.requests.send(Request::PluginService {
+            key,
             method: reqwest::Method::POST,
             url: URL.to_owned(),
             bearer: Some(setting("apiKey")),
             body: ServiceBody::Form(parts),
             exchange: false,
         });
+        if sent.is_err() {
+            PENDING.with(|map| map.borrow_mut().retain(|_, (_, file)| *file != path));
+            let _ = std::fs::remove_file(&path);
+        }
     }
 
     /// While the microphone is open: closes it when the plugin is turned off, and ends a long dictation. The
@@ -140,20 +157,23 @@ impl Root {
         body: &Value,
         cx: &mut Context<Self>,
     ) -> bool {
-        if key != KEY {
+        if !key.starts_with(KEY) {
             return false;
         }
-        let _ = std::fs::remove_file(audio_file());
+        // Only this request's own file and channel; an unknown key is a stale or foreign answer.
+        let Some((spoken_in, file)) = PENDING.with(|map| map.borrow_mut().remove(key)) else {
+            return true;
+        };
+        let _ = std::fs::remove_file(file);
         let text = body["body"]["text"].as_str().map(str::trim).unwrap_or("");
         if body["ok"].as_bool() != Some(true) || text.is_empty() {
             self.put_app_toast("La transcription a échoué.".to_owned(), false, cx);
             return true;
         }
-        // Never into another conversation than the one it was spoken in.
-        if SPOKEN_IN.get() != self.channel {
-            cx.write_to_clipboard(gpui::ClipboardItem::new_string(text.to_owned()));
+        // Never into another conversation than the one it was spoken in, and never to the clipboard.
+        if spoken_in.is_none() || spoken_in != self.channel {
             self.put_app_toast(
-                "Tu as changé de salon : le texte dicté est dans le presse-papiers.".to_owned(),
+                "Tu as changé de salon : le texte dicté a été abandonné.".to_owned(),
                 true,
                 cx,
             );

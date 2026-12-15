@@ -474,7 +474,7 @@ pub(crate) mod test_server {
 
     pub(crate) fn fixture(name: &str, bytes: &[u8]) -> PathBuf {
         let path =
-            std::env::temp_dir().join(format!("gravecord-upload-{}-{name}", std::process::id()));
+            std::env::temp_dir().join(format!("phonyx-upload-{}-{name}", std::process::id()));
         std::fs::write(&path, bytes).unwrap();
         path
     }

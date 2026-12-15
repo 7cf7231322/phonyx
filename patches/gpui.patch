@@ -4053,7 +4053,7 @@ index 5691782..1ba268f 100644
      window.paint_layer(line_bounds, |window| {
 -        let padding_top = (line_height - layout.ascent - layout.descent) / 2.;
 -        let baseline_offset = point(px(0.), padding_top + layout.ascent);
-+        // gravecord: Chromium's rule. It rounds ascent and descent separately and floors the half-leading,
++        // phonyx: Chromium's rule. It rounds ascent and descent separately and floors the half-leading,
 +        // so text sits on the same pixel row as the official client.
 +        let rounded_ascent = layout.ascent.round();
 +        let rounded_descent = layout.descent.round();
@@ -9413,8 +9413,8 @@ index 8e65e6e..c087949 100644
          D3D11_CREATE_DEVICE_BGRA_SUPPORT
      };
 +    // The driver starts no worker threads of its own for this device: the window is drawn from one thread, and
-+    // some drivers start more than a dozen. `GRAVECORD_D3D_DRIVER_THREADS` leaves the driver its own choice.
-+    if std::env::var_os("GRAVECORD_D3D_DRIVER_THREADS").is_none() {
++    // some drivers start more than a dozen. `PHONYX_D3D_DRIVER_THREADS` leaves the driver its own choice.
++    if std::env::var_os("PHONYX_D3D_DRIVER_THREADS").is_none() {
 +        device_flags |= D3D11_CREATE_DEVICE_PREVENT_INTERNAL_THREADING_OPTIMIZATIONS;
 +    }
      unsafe {
@@ -9452,7 +9452,7 @@ index 4cce3e0..b8b90cd 100644
  const PATH_MULTISAMPLE_COUNT: u32 = 4;
  const MAX_INSTANCE_BUFFER_SIZE: usize = 256 * 1024 * 1024;
  
-+/// gravecord: lets the text calibration override what the system reports.
++/// phonyx: lets the text calibration override what the system reports.
 +fn text_setting(name: &str, system: f32) -> f32 {
 +    std::env::var(name)
 +        .ok()
@@ -10853,11 +10853,11 @@ index 4cce3e0..b8b90cd 100644
 -                gamma_ratios: gpui::get_gamma_correction_ratios(render_params.GetGamma()),
 -                grayscale_enhanced_contrast: render_params.GetGrayscaleEnhancedContrast(),
 +                gamma_ratios: gpui::get_gamma_correction_ratios(text_setting(
-+                    "GRAVECORD_TEXT_GAMMA",
++                    "PHONYX_TEXT_GAMMA",
 +                    render_params.GetGamma(),
 +                )),
 +                grayscale_enhanced_contrast: text_setting(
-+                    "GRAVECORD_TEXT_CONTRAST",
++                    "PHONYX_TEXT_CONTRAST",
 +                    render_params.GetGrayscaleEnhancedContrast(),
 +                ),
                  subpixel_enhanced_contrast: render_params.GetEnhancedContrast(),

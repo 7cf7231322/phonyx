@@ -12,6 +12,14 @@ const ID: &str = "AntiNickname";
 
 static KEEPER: LazyLock<Mutex<Keeper>> = LazyLock::new(Default::default);
 
+/// The account the keeper's nicknames belong to.
+static ACCOUNT: Mutex<Option<Id>> = Mutex::new(None);
+
+/// Forgets every kept nickname and retry count (the plugin was turned off, or the account changed).
+pub(in crate::ui) fn reset_keeper() {
+    KEEPER.lock().unwrap_or_else(|e| e.into_inner()).reset();
+}
+
 fn own_update(data: &Value, me: Id) -> Option<Id> {
     let user = data["user"]["id"].as_str().or_else(|| data["user_id"].as_str())?;
     if user.parse::<Id>().ok()? != me {
@@ -24,9 +32,23 @@ impl Root {
     /// Before a `GUILD_MEMBER_UPDATE` is applied: this account's nickname in that server as it was.
     pub(in crate::ui) fn nickname_before(&self, data: &Value) -> Option<Option<String>> {
         if plugins::bypassed() || !plugins::on(ID) {
+            // Off: whatever was kept is stale by the time it is turned on again.
+            reset_keeper();
             return None;
         }
         let me = self.stores.current_user.as_ref()?.id;
+        {
+            let mut account = ACCOUNT.lock().unwrap_or_else(|e| e.into_inner());
+            if *account != Some(me) {
+                *account = Some(me);
+                reset_keeper();
+            }
+        }
+        // Servers no longer in the list were left or removed.
+        KEEPER
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|kept| self.stores.guilds.iter().any(|guild| guild.id == kept));
         let guild = own_update(data, me)?;
         let member = self.stores.my_members_by_guild.get(&guild)?;
         Some(member["nick"].as_str().map(str::to_owned))

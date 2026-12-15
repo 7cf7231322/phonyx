@@ -665,7 +665,7 @@ fn strip_css_comments(s: &str) -> String {
     out
 }
 
-/// Evaluates whether a CSS selector list applies to Gravecord's global root/theme scope.
+/// Evaluates whether a CSS selector list applies to Phonyx's global root/theme scope.
 fn match_selector_scope(selector_list: &str, base_theme: Theme) -> Option<ScopeMatch> {
     let cleaned = strip_css_comments(selector_list);
     let mut best: Option<ScopeMatch> = None;

@@ -1,4 +1,4 @@
-//! Panel geometry a theme gives the official client's layout boxes, reduced to the few numbers gravecord's shell
+//! Panel geometry a theme gives the official client's layout boxes, reduced to the few numbers phonyx's shell
 //! can honour: the spacing between floating panels, their corner radius and their border.
 //!
 //! Themes such as Midnight restyle the boxes of the main window by their class names: the server list
@@ -67,7 +67,7 @@ pub(crate) const PANEL_PROPS: &[&str] = &[
 ];
 
 /// Splits a box shorthand (`margin`, `padding`) into its four longhands; longhands pass through, the logical
-/// `-inline-start` / `-inline-end` sides as `-left` / `-right` (gravecord lays out left to right here).
+/// `-inline-start` / `-inline-end` sides as `-left` / `-right` (phonyx lays out left to right here).
 pub(crate) fn expand_box_shorthand(name: &str, value: &str) -> Vec<(String, String)> {
     match name {
         "margin" | "padding" => {

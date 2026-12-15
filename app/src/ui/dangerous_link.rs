@@ -706,7 +706,7 @@ mod tests {
         ];
         let hashes = list(&domains);
         let dir = std::env::temp_dir().join(format!(
-            "gravecord-bad-domains-test-{}",
+            "phonyx-bad-domains-test-{}",
             std::process::id()
         ));
         let path = dir.join("bad-domains.bin");

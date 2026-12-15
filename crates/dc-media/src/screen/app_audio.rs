@@ -1,9 +1,9 @@
-//! What gravecord plays itself that a share of the screen carries.
+//! What phonyx plays itself that a share of the screen carries.
 //!
 //! The desktop client's whole-screen soundshare is process loopback excluding the process tree that loads
 //! `discord_voice.node` (its main renderer): the call's playout and the in-call soundboard stay out, while
 //! the browser's own audio (a video embed, a voice message, a UI sound) plays from another process and is
-//! captured. gravecord is one process, so excluding its tree drops that media along with the call. The players of
+//! captured. phonyx is one process, so excluding its tree drops that media along with the call. The players of
 //! such media write what they play here, each on a [`Lane`] of its own, and the share mixes it into the loopback
 //! sound it sends. The call's playout never writes here.
 //!
@@ -316,8 +316,8 @@ impl Merge {
     }
 }
 
-/// Processes whose sound is gravecord's own but plays outside what the share hears: the browser process of an
-/// embedded web view (a provider's video player, an Activity). gravecord starts it, so the excluding loopback leaves
+/// Processes whose sound is phonyx's own but plays outside what the share hears: the browser process of an
+/// embedded web view (a provider's video player, an Activity). phonyx starts it, so the excluding loopback leaves
 /// its tree out; a share captures each such tree on its own and mixes it in like any other app sound. Counted, since
 /// web views share one browser process.
 static EMBEDDED: Mutex<Vec<(u32, usize)>> = Mutex::new(Vec::new());

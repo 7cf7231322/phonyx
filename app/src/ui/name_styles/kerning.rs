@@ -264,7 +264,7 @@ mod tests {
     fn kerning_matches_the_widths_the_official_client_measured() {
         let Some(cache) = std::env::var_os("LOCALAPPDATA").map(|dir| {
             std::path::PathBuf::from(dir)
-                .join("gravecord-capture")
+                .join("phonyx-capture")
                 .join("fonts")
         }) else {
             return;

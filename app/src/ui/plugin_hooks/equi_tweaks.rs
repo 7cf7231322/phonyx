@@ -54,7 +54,7 @@ pub(in crate::ui) fn no_modal_animation() -> bool {
     flag("noModalAnimation")
 }
 
-#[allow(dead_code)] // Gravecord does not automatically display adopt-tag coachmarks.
+#[allow(dead_code)] // Phonyx does not automatically display adopt-tag coachmarks.
 pub(in crate::ui) fn disable_adopt_tag_prompt() -> bool {
     flag("disableAdoptTagPrompt")
 }

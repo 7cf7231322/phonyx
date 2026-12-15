@@ -8,8 +8,8 @@ use super::CredentialError;
 use std::path::{Path, PathBuf};
 
 /// The attributes every entry carries, so a search never meets another program's items.
-const APPLICATION: &str = "gravecord";
-const LABEL: &str = "gravecord";
+const APPLICATION: &str = "phonyx";
+const LABEL: &str = "phonyx";
 
 fn attributes(target: &str) -> Vec<(&str, &str)> {
     vec![("application", APPLICATION), ("target", target)]
@@ -100,7 +100,7 @@ pub(super) mod file {
     const MAGIC: &[u8; 4] = b"GCV1";
     const NONCE: usize = 12;
 
-    /// `$XDG_DATA_HOME/gravecord/credentials`, else `~/.local/share/gravecord/credentials`.
+    /// `$XDG_DATA_HOME/phonyx/credentials`, else `~/.local/share/phonyx/credentials`.
     pub fn dir() -> Option<PathBuf> {
         let data = std::env::var_os("XDG_DATA_HOME")
             .filter(|dir| !dir.is_empty())
@@ -110,7 +110,7 @@ pub(super) mod file {
                     .filter(|dir| !dir.is_empty())
                     .map(|home| Path::new(&home).join(".local/share"))
             })?;
-        Some(data.join("gravecord").join("credentials"))
+        Some(data.join("phonyx").join("credentials"))
     }
 
     fn path(dir: &Path, target: &str) -> PathBuf {
@@ -130,7 +130,7 @@ pub(super) mod file {
             .unwrap_or_default();
         let owner = std::fs::metadata(dir).map(|meta| meta.uid()).unwrap_or(0);
         let mut hash = Sha256::new();
-        hash.update(b"gravecord credential file\0");
+        hash.update(b"phonyx credential file\0");
         hash.update(machine.trim().as_bytes());
         hash.update(owner.to_le_bytes());
         hash.finalize().into()
@@ -208,9 +208,9 @@ mod tests {
 
     #[test]
     fn the_sealed_file_round_trips_is_private_and_holds_no_plain_token() {
-        let dir = std::env::temp_dir().join(format!("gravecord-cred-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("phonyx-cred-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        let target = "gravecord-test/session";
+        let target = "phonyx-test/session";
         assert_eq!(file::read(&dir, target).unwrap(), None);
         file::write(&dir, target, b"TEST.TOKEN.VALUE").unwrap();
         assert_eq!(
@@ -224,7 +224,7 @@ mod tests {
         let raw = std::fs::read(entries[0].path()).unwrap();
         assert!(!raw.windows(5).any(|part| part == b"TOKEN"));
         // Another entry does not read this one, and a damaged file is refused, not returned.
-        assert_eq!(file::read(&dir, "gravecord-test/other").unwrap(), None);
+        assert_eq!(file::read(&dir, "phonyx-test/other").unwrap(), None);
         let mut damaged = raw.clone();
         *damaged.last_mut().unwrap() ^= 1;
         std::fs::write(entries[0].path(), damaged).unwrap();

@@ -2280,7 +2280,7 @@ mod tests {
     #[test]
     fn the_profile_round_trips_as_module_9994_maps_it() {
         let body = serde_json::json!({
-            "name": "gravecord fixture",
+            "name": "phonyx fixture",
             "description": "",
             "icon_hash": null,
             "custom_banner_hash": null,

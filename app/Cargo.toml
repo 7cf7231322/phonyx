@@ -1,5 +1,5 @@
 [package]
-name = "gravecord"
+name = "phonyx"
 version = "0.6.0"
 edition.workspace = true
 license.workspace = true

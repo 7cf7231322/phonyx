@@ -1695,7 +1695,7 @@ impl Root {
                 self.stores.dispatch(
                     "CHANNEL_CREATE",
                     &json!({
-                        "id": group.to_string(), "type": 3, "name": "gravecord group", "icon": "f00dcafe",
+                        "id": group.to_string(), "type": 3, "name": "phonyx group", "icon": "f00dcafe",
                         "owner_id": me.to_string(), "recipients": [], "last_message_id": null,
                     }),
                 );
@@ -1718,7 +1718,7 @@ impl Root {
                     .unwrap_or_default();
                 let mine = json!({"id": me.to_string(), "username": name});
                 // The page the service returns, newest first, reaching the start of the group.
-                let page: Vec<_> = [(5, ""), (4, "gravecord group")]
+                let page: Vec<_> = [(5, ""), (4, "phonyx group")]
                     .into_iter()
                     .enumerate()
                     .map(|(index, (kind, content))| {
@@ -1754,7 +1754,7 @@ impl Root {
                 "solo group channel id {}",
                 SOLO.load(std::sync::atomic::Ordering::Relaxed)
             ),
-            // `solo-edit`: renames the solo group to "gravecord group" and sets a generated icon through the real Edit
+            // `solo-edit`: renames the solo group to "phonyx group" and sets a generated icon through the real Edit
             // Group path (one PATCH with both, so the service writes both system lines).
             ["solo-edit"] => {
                 let channel = SOLO.load(std::sync::atomic::Ordering::Relaxed);
@@ -1773,7 +1773,7 @@ impl Root {
                         image: Arc::new(gpui::Image::from_bytes(gpui::ImageFormat::Png, png)),
                     }));
                     open.input
-                        .update(cx, |input, _| input.set_text("gravecord group"));
+                        .update(cx, |input, _| input.set_text("phonyx group"));
                 }
                 self.save_group_edit(cx);
                 format!("rename and icon sent for {channel}")

@@ -664,7 +664,7 @@ impl Root {
 
 /// Which regions are cached views. All regions are cached by default so animations inside one area (such as
 /// sidebar nameplates or composer cursor blinks) reuse the other areas' previous frames. The capture build can
-/// override them (`GRAVECORD_REGIONS=0` turns all off, `all` or a comma-separated list enables specific regions).
+/// override them (`PHONYX_REGIONS=0` turns all off, `all` or a comma-separated list enables specific regions).
 // Keep `Kind::Composer` (index 6) uncached so focus/caret and platform input handler registration never
 // serve stale paints after rapid DM/channel switches.
 const CACHED: [bool; KINDS] = [
@@ -675,7 +675,7 @@ fn enabled(kind: Kind) -> bool {
     #[cfg(feature = "capture")]
     {
         static ON: std::sync::OnceLock<[bool; KINDS]> = std::sync::OnceLock::new();
-        ON.get_or_init(|| match std::env::var("GRAVECORD_REGIONS").as_deref() {
+        ON.get_or_init(|| match std::env::var("PHONYX_REGIONS").as_deref() {
             Ok("1" | "all") => [true; KINDS],
             Ok("0") => [false; KINDS],
             Ok(list) => {
@@ -694,13 +694,13 @@ fn enabled(kind: Kind) -> bool {
     CACHED[kind as usize]
 }
 
-/// Whether the capture build was told to leave `part` out (`GRAVECORD_HIDE=composer,user_panel,messages`), to measure
+/// Whether the capture build was told to leave `part` out (`PHONYX_HIDE=composer,user_panel,messages`), to measure
 /// what the rest of the window costs a frame without it.
 pub(crate) fn hidden(part: &str) -> bool {
     #[cfg(feature = "capture")]
     {
         static LIST: std::sync::OnceLock<String> = std::sync::OnceLock::new();
-        LIST.get_or_init(|| std::env::var("GRAVECORD_HIDE").unwrap_or_default())
+        LIST.get_or_init(|| std::env::var("PHONYX_HIDE").unwrap_or_default())
             .split(',')
             .any(|item| item == part)
     }
@@ -781,12 +781,12 @@ pub(crate) fn sync_look(key: u64, window: &mut Window) {
     }
 }
 
-/// Whether a harness draw leaves the regions' cached frames alone (`GRAVECORD_NATURAL_DRAW=1`), as the window's own
+/// Whether a harness draw leaves the regions' cached frames alone (`PHONYX_NATURAL_DRAW=1`), as the window's own
 /// frames do, instead of forcing every view to render again.
 #[cfg(feature = "capture")]
 pub(crate) fn natural_draw() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("GRAVECORD_NATURAL_DRAW").as_deref() == Ok("1"))
+    *ON.get_or_init(|| std::env::var("PHONYX_NATURAL_DRAW").as_deref() == Ok("1"))
 }
 
 /// What the harness does before it draws a frame by hand. By default every view renders again. A natural draw

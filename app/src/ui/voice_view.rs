@@ -1004,7 +1004,7 @@ impl PersistedFullView {
 }
 
 impl Root {
-    /// Persists full-view channel preferences to `storage.json` unless `GRAVECORD_NO_SETTINGS_WRITE` blocks writes.
+    /// Persists full-view channel preferences to `storage.json` unless `PHONYX_NO_SETTINGS_WRITE` blocks writes.
     pub(super) fn save_channel_full_view(&self) {
         if crate::storage::settings_writes_blocked() {
             return;

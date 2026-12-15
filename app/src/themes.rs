@@ -58,7 +58,7 @@ impl ThemesConfig {
     }
 }
 
-/// One `.theme.css` or `.css` file discovered inside `%LOCALAPPDATA%\gravecord\themes`.
+/// One `.theme.css` or `.css` file discovered inside `%LOCALAPPDATA%\phonyx\themes`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LocalTheme {
     pub filename: String,
@@ -167,7 +167,7 @@ fn lock_rt() -> std::sync::MutexGuard<'static, ThemeRuntime> {
         .unwrap_or_else(|poisoned| poisoned.into_inner())
 }
 
-/// Directory storing user `.theme.css` files: `%LOCALAPPDATA%\gravecord\themes`.
+/// Directory storing user `.theme.css` files: `%LOCALAPPDATA%\phonyx\themes`.
 pub fn themes_dir() -> Option<PathBuf> {
     let dir = crate::storage::data_dir()?.join("themes");
     let _ = std::fs::create_dir_all(&dir);

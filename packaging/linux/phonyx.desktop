@@ -1,13 +1,13 @@
 [Desktop Entry]
 Type=Application
-Name=gravecord
+Name=phonyx
 GenericName=Discord Client
 Comment=Text and voice chat for gamers.
-Exec=gravecord --url -- %u
-Icon=gravecord
+Exec=phonyx --url -- %u
+Icon=phonyx
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
 Keywords=discord;chat;voice;
 MimeType=x-scheme-handler/discord;
-StartupWMClass=gravecord
+StartupWMClass=phonyx
 StartupNotify=true

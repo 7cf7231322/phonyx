@@ -80,7 +80,7 @@ pub fn create_shortcut(link: &Path, target: &Path, work_dir: &Path) -> Result<()
         let shell: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
         shell.SetPath(PCWSTR(wide(target).as_ptr()))?;
         shell.SetWorkingDirectory(PCWSTR(wide(work_dir).as_ptr()))?;
-        shell.SetDescription(PCWSTR(wide("gravecord").as_ptr()))?;
+        shell.SetDescription(PCWSTR(wide("phonyx").as_ptr()))?;
         shell.SetIconLocation(PCWSTR(wide(target).as_ptr()), 0)?;
         // The toast notifier and the installed shortcut share this application identity.
         let properties: windows::Win32::UI::Shell::PropertiesSystem::IPropertyStore =
@@ -157,7 +157,7 @@ fn set_dword(key: &Key, name: &str, value: u32) -> Result<()> {
 
 /// The Apps & features entry (per user, no administrator rights).
 pub fn register_uninstall(key_name: &str, entry: &UninstallEntry) -> Result<()> {
-    let exe = entry.dir.join("gravecord.exe");
+    let exe = entry.dir.join("phonyx.exe");
     let uninstaller = entry.dir.join(crate::paths::UNINSTALLER);
     let mut key = HKEY::default();
     unsafe {
@@ -176,7 +176,7 @@ pub fn register_uninstall(key_name: &str, entry: &UninstallEntry) -> Result<()> 
         .context("Could not write the Apps & features entry")?;
     }
     let key = Key(key);
-    set_string(&key, "DisplayName", "gravecord")?;
+    set_string(&key, "DisplayName", "phonyx")?;
     set_string(&key, "DisplayVersion", entry.version)?;
     set_string(&key, "Publisher", PUBLISHER)?;
     set_string(&key, "InstallLocation", &entry.dir.display().to_string())?;
@@ -224,7 +224,7 @@ const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 const STARTUP_APPROVED_KEY: &str =
     r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
 /// The Run value the app's "open on startup" switch writes (`app/src/autostart.rs`).
-const STARTUP_VALUE: &str = "gravecord";
+const STARTUP_VALUE: &str = "phonyx";
 const DISCORD_PROTOCOL_ROOT: &str = r"Software\Classes";
 const DISCORD_PROTOCOL_KEY: &str = r"Software\Classes\discord";
 const DISCORD_COMMAND_KEY: &str = r"Software\Classes\discord\shell\open\command";
@@ -457,7 +457,7 @@ pub struct Running {
 enum Match {
     Yes,
     No,
-    /// The image path could not be read. Only a process named `gravecord.exe` counts as possibly ours.
+    /// The image path could not be read. Only a process named `phonyx.exe` counts as possibly ours.
     Unknown,
 }
 
@@ -466,7 +466,7 @@ fn classify(image: Option<&Path>, name: &str, wanted: &Path) -> Match {
     match image {
         Some(image) if crate::paths::same_path(image, wanted) => Match::Yes,
         Some(_) => Match::No,
-        None if name.eq_ignore_ascii_case("gravecord.exe") => Match::Unknown,
+        None if name.eq_ignore_ascii_case("phonyx.exe") => Match::Unknown,
         None => Match::No,
     }
 }
@@ -488,7 +488,7 @@ pub fn running(exe: &Path) -> Vec<Running> {
             let name = String::from_utf16_lossy(
                 &entry.szExeFile[..entry.szExeFile.iter().position(|c| *c == 0).unwrap_or(0)],
             );
-            if name.eq_ignore_ascii_case(&wanted_name) || name.eq_ignore_ascii_case("gravecord.exe")
+            if name.eq_ignore_ascii_case(&wanted_name) || name.eq_ignore_ascii_case("phonyx.exe")
             {
                 let image = image_path(entry.th32ProcessID);
                 match classify(image.as_deref(), &name, exe) {
@@ -542,12 +542,12 @@ const GPUI_PLATFORM_WINDOW_CLASS: &str = "Zed::PlatformWindow";
 /// GPUI's real application window class (`gpui_windows/src/window.rs`), including tray-hidden main windows.
 const GPUI_APP_WINDOW_CLASS: &str = "Zed::Window";
 
-/// Whether setup should post `WM_CLOSE` to a top-level window belonging to `gravecord.exe`.
+/// Whether setup should post `WM_CLOSE` to a top-level window belonging to `phonyx.exe`.
 ///
 /// Hidden helper/dispatcher windows (`Zed::PlatformWindow`, COM/IME helpers) must be skipped: sending `WM_CLOSE` to
 /// `Zed::PlatformWindow` on older builds lets `DefWindowProcW` destroy GPUI's foreground task dispatcher, preventing
 /// `cx.quit()` and single-instance acks from ever running. Real `Zed::Window` HWNDs are always included so a main
-/// window hidden to the system tray still receives `gravecord.QuitForSetup` + `WM_CLOSE`.
+/// window hidden to the system tray still receives `phonyx.QuitForSetup` + `WM_CLOSE`.
 fn should_close_window(class_name: &str, visible: bool) -> bool {
     if class_name.eq_ignore_ascii_case(GPUI_PLATFORM_WINDOW_CLASS) {
         return false;
@@ -578,7 +578,7 @@ unsafe extern "system" fn close_window(window: HWND, param: LPARAM) -> windows::
         unsafe {
             // Newer clients distinguish setup shutdown from the caption's close-to-tray action.
             // WM_CLOSE remains for older clients and for windows without the tray hook.
-            let quit = RegisterWindowMessageW(w!("gravecord.QuitForSetup"));
+            let quit = RegisterWindowMessageW(w!("phonyx.QuitForSetup"));
             if quit != 0 {
                 let _ = PostMessageW(Some(window), quit, Default::default(), Default::default());
             }
@@ -645,15 +645,15 @@ pub fn ask_to_close(exe: &Path, wait: Duration) -> bool {
 /// The helper that deletes the uninstaller after the process that started it has exited. Paths and the pid come
 /// through environment variables, never through the script text, so no character of a folder name is interpreted.
 const SELF_DELETE_SCRIPT: &str = "$ErrorActionPreference = 'SilentlyContinue'; \
-    try { Wait-Process -Id ([int]$env:GRAVECORD_WAIT_PID) -Timeout 300 } catch {}; \
+    try { Wait-Process -Id ([int]$env:PHONYX_WAIT_PID) -Timeout 300 } catch {}; \
     for ($i = 0; $i -lt 40; $i++) { \
-        if (-not (Test-Path -LiteralPath $env:GRAVECORD_REMOVE_EXE)) { break }; \
-        Remove-Item -LiteralPath $env:GRAVECORD_REMOVE_EXE -Force -ErrorAction SilentlyContinue; \
-        if (Test-Path -LiteralPath $env:GRAVECORD_REMOVE_EXE) { Start-Sleep -Milliseconds 500 } }; \
+        if (-not (Test-Path -LiteralPath $env:PHONYX_REMOVE_EXE)) { break }; \
+        Remove-Item -LiteralPath $env:PHONYX_REMOVE_EXE -Force -ErrorAction SilentlyContinue; \
+        if (Test-Path -LiteralPath $env:PHONYX_REMOVE_EXE) { Start-Sleep -Milliseconds 500 } }; \
     for ($i = 0; $i -lt 10; $i++) { \
-        if (-not (Test-Path -LiteralPath $env:GRAVECORD_REMOVE_DIR)) { break }; \
-        if ([System.IO.Directory]::GetFileSystemEntries($env:GRAVECORD_REMOVE_DIR).Length -gt 0) { break }; \
-        try { [System.IO.Directory]::Delete($env:GRAVECORD_REMOVE_DIR, $false); break } catch { Start-Sleep -Milliseconds 500 } }";
+        if (-not (Test-Path -LiteralPath $env:PHONYX_REMOVE_DIR)) { break }; \
+        if ([System.IO.Directory]::GetFileSystemEntries($env:PHONYX_REMOVE_DIR).Length -gt 0) { break }; \
+        try { [System.IO.Directory]::Delete($env:PHONYX_REMOVE_DIR, $false); break } catch { Start-Sleep -Milliseconds 500 } }";
 
 /// Starts the helper that deletes the running uninstaller and then its folder (when empty). Call it as the last act,
 /// after any dialog has been answered: the helper waits for this process to exit, so the order no longer races a
@@ -674,9 +674,9 @@ pub fn delete_self_later(exe: &Path, dir: &Path) {
             "-Command",
             SELF_DELETE_SCRIPT,
         ])
-        .env("GRAVECORD_WAIT_PID", std::process::id().to_string())
-        .env("GRAVECORD_REMOVE_EXE", exe)
-        .env("GRAVECORD_REMOVE_DIR", dir)
+        .env("PHONYX_WAIT_PID", std::process::id().to_string())
+        .env("PHONYX_REMOVE_EXE", exe)
+        .env("PHONYX_REMOVE_DIR", dir)
         .creation_flags(CREATE_NO_WINDOW)
         .spawn();
 }
@@ -739,7 +739,7 @@ pub fn pick_folder(owner: HWND, start: &Path) -> Option<PathBuf> {
             .SetOptions(options | FOS_PICKFOLDERS | FOS_FORCEFILESYSTEM)
             .ok()?;
         dialog
-            .SetTitle(PCWSTR(wide("Choose where to install gravecord").as_ptr()))
+            .SetTitle(PCWSTR(wide("Choose where to install phonyx").as_ptr()))
             .ok()?;
         let existing = start.ancestors().find(|dir| dir.is_dir());
         if let Some(existing) = existing
@@ -977,8 +977,8 @@ mod tests {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_nanos();
-        let active = format!("Local\\gravecord-test-setup-{}-{suffix}.active", std::process::id());
-        let show = format!("Local\\gravecord-test-setup-{}-{suffix}.show", std::process::id());
+        let active = format!("Local\\phonyx-test-setup-{}-{suffix}.active", std::process::id());
+        let show = format!("Local\\phonyx-test-setup-{}-{suffix}.show", std::process::id());
         let wakes = std::sync::Arc::new(AtomicUsize::new(0));
         let wakes_cb = wakes.clone();
         let first = SetupLock::try_claim_named(&active, &show, move || {
@@ -997,32 +997,32 @@ mod tests {
 
     #[test]
     fn a_startup_command_is_matched_to_its_install_folder() {
-        let dir = Path::new(r"C:\Users\x\AppData\Local\Programs\gravecord");
+        let dir = Path::new(r"C:\Users\x\AppData\Local\Programs\phonyx");
         assert!(startup_command_is_in(
-            r#""C:\Users\x\AppData\Local\Programs\gravecord\gravecord.exe" --start-inactive"#,
+            r#""C:\Users\x\AppData\Local\Programs\phonyx\phonyx.exe" --start-inactive"#,
             dir
         ));
         assert!(startup_command_is_in(
-            r#""c:\users\x\appdata\local\programs\GRAVECORD\gravecord.exe" --start-inactive --start-minimized"#,
+            r#""c:\users\x\appdata\local\programs\PHONYX\phonyx.exe" --start-inactive --start-minimized"#,
             dir
         ));
         assert!(!startup_command_is_in(
-            r#""D:\other\gravecord.exe" --start-inactive"#,
+            r#""D:\other\phonyx.exe" --start-inactive"#,
             dir
         ));
         assert!(!startup_command_is_in("", dir));
 
-        let reg = discord_protocol_values(&dir.join("gravecord.exe"));
+        let reg = discord_protocol_values(&dir.join("phonyx.exe"));
         assert_eq!(reg.len(), 4);
         assert_eq!(reg[0].2, "URL:discord Protocol");
         assert_eq!(reg[1].1, Some("URL Protocol"));
         assert_eq!(
             reg[2].2,
-            r#""C:\Users\x\AppData\Local\Programs\gravecord\gravecord.exe",-1"#
+            r#""C:\Users\x\AppData\Local\Programs\phonyx\phonyx.exe",-1"#
         );
         assert_eq!(
             reg[3].2,
-            r#""C:\Users\x\AppData\Local\Programs\gravecord\gravecord.exe" --url -- "%1""#
+            r#""C:\Users\x\AppData\Local\Programs\phonyx\phonyx.exe" --url -- "%1""#
         );
         assert!(startup_command_is_in(&reg[3].2, dir));
     }
@@ -1033,7 +1033,7 @@ mod tests {
             .unwrap()
             .as_nanos();
         let scratch = std::env::temp_dir().join(format!(
-            "gravecord-shortcut-{}-{unique}",
+            "phonyx-shortcut-{}-{unique}",
             std::process::id()
         ));
         std::fs::create_dir(&scratch).unwrap();
@@ -1065,15 +1065,15 @@ mod tests {
 
     #[test]
     fn the_shortcut_and_the_app_share_one_identity_constant() {
-        assert_eq!(crate::app_id::APP_ID, "gravecord.desktop");
+        assert_eq!(crate::app_id::APP_ID, "phonyx.desktop");
     }
 
     #[test]
     fn the_self_delete_helper_never_interpolates_paths() {
         for name in [
-            "GRAVECORD_WAIT_PID",
-            "GRAVECORD_REMOVE_EXE",
-            "GRAVECORD_REMOVE_DIR",
+            "PHONYX_WAIT_PID",
+            "PHONYX_REMOVE_EXE",
+            "PHONYX_REMOVE_DIR",
         ] {
             assert!(SELF_DELETE_SCRIPT.contains(&format!("$env:{name}")));
         }
@@ -1094,7 +1094,7 @@ mod tests {
             classify(Some(Path::new(r"C:\elsewhere\x.exe")), "x.exe", &me),
             Match::No
         );
-        assert_eq!(classify(None, "GraveCord.EXE", &me), Match::Unknown);
+        assert_eq!(classify(None, "Phonyx.EXE", &me), Match::Unknown);
         assert_eq!(classify(None, "other.exe", &me), Match::No);
         // This very process is found through the real process list, whatever the spelling asked for.
         for spelling in [&me, &upper, &slashes] {

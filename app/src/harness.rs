@@ -153,7 +153,7 @@ pub async fn run(
                     .timer(Duration::from_millis(ms))
                     .await;
             }
-            // `ready [ms]`: waits (at most `ms`, 20 s by default) for the live READY. With `GRAVECORD_CACHE=1` a script
+            // `ready [ms]`: waits (at most `ms`, 20 s by default) for the live READY. With `PHONYX_CACHE=1` a script
             // starts on the cached screen, and the live READY that follows replaces what earlier `gw` steps put in
             // stores READY owns (CONNECTION_OPEN replaces the geo-restricted servers of module 543897, for one).
             ["ready", rest @ ..] => {
@@ -2900,7 +2900,7 @@ pub async fn run(
             }
             // Measurements, see `perf.rs`: `perf sample <label>` (process counters), `perf caches` (sizes of the app's
             // own caches), `perf start` (when the content and the loading screen's end showed).
-            // The latency spans (`latency.rs`, on with `GRAVECORD_LATENCY=1`): `latency report <label>` prints a line
+            // The latency spans (`latency.rs`, on with `PHONYX_LATENCY=1`): `latency report <label>` prints a line
             // per measure, `latency dump` one per finished span, `latency reset` forgets the finished spans.
             ["latency", "report", label @ ..] => {
                 let prefix = match label.join("_") {

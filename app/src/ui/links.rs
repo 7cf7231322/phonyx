@@ -667,11 +667,11 @@ mod tests {
 
     #[test]
     fn splits_like_the_modal() {
-        let parts = split("https://example.com/gravecord/test");
+        let parts = split("https://example.com/phonyx/test");
         assert_eq!(parts.protocol, "https:");
         assert_eq!(parts.authority, "//");
         assert_eq!(parts.host, "example.com");
-        assert_eq!(parts.rest, "/gravecord/test");
+        assert_eq!(parts.rest, "/phonyx/test");
         assert_eq!(hostname("https://user@Example.COM:8080/x"), "example.com");
     }
 

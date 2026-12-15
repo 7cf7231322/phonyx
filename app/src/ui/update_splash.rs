@@ -1,7 +1,7 @@
 //! The official host's update splash (bootstrap `splash/index.html` and `index.css`, its markup and words from
 //! `splashScreenPreload.js`, the window from `splashScreen.initSplash`): a 300 x 350 frameless window, centred, not
 //! resizable, shown without taking focus (`showInactive`) and not at all when started minimized. The whole window
-//! drags it (`-webkit-app-region: drag`). gravecord shows it while an update found at launch downloads and installs
+//! drags it (`-webkit-app-region: drag`). phonyx shows it while an update found at launch downloads and installs
 //! (`updater::launch`); when the main window opens instead, the splash closes 100 ms after it, as `pageReady` does.
 //!
 //! Once a setup is started (one just downloaded, or one an earlier session staged: "Installing updates…") the splash
@@ -366,7 +366,7 @@ impl Render for UpdateSplash {
                         .justify_center()
                         .child(
                             svg()
-                                .path("icons/gravecord_mark.svg")
+                                .path("icons/phonyx_mark.svg")
                                 .size(px(52.))
                                 .text_color(rgb(WHITE)),
                         ),
@@ -481,14 +481,14 @@ fn open(
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             titlebar: Some(TitlebarOptions {
                 // `<title>Discord Updater</title>`, with the app's name.
-                title: Some("gravecord Updater".into()),
+                title: Some("phonyx Updater".into()),
                 appears_transparent: true,
                 ..Default::default()
             }),
             focus,
             show,
             is_resizable: false,
-            app_id: Some("gravecord".into()),
+            app_id: Some("phonyx".into()),
             ..Default::default()
         },
         |_, cx| {

@@ -838,14 +838,14 @@ mod tests {
 
     #[test]
     fn the_picker_filters_by_what_was_typed_ignoring_case() {
-        assert!(matches_filter("gravecord plain", ""));
-        assert!(matches_filter("gravecord plain", "PLA"));
-        assert!(matches_filter("gravecord plain", "gpl"));
-        assert!(matches_filter("gravecord plain", "   "));
-        assert!(!matches_filter("gravecord plain", "plg"));
-        // The source's subsequence matcher finds r...e...d in "gravecord".
-        assert!(matches_filter("gravecord plain", "red"));
-        assert!(!matches_filter("gravecord plain", "plain!"));
+        assert!(matches_filter("phonyx plain", ""));
+        assert!(matches_filter("phonyx plain", "PLA"));
+        assert!(matches_filter("phonyx plain", "gpl"));
+        assert!(matches_filter("phonyx plain", "   "));
+        assert!(!matches_filter("phonyx plain", "plg"));
+        // The source's subsequence matcher finds r...e...d in "phonyx".
+        assert!(matches_filter("phonyx plain", "red"));
+        assert!(!matches_filter("phonyx plain", "plain!"));
     }
 
     #[test]

@@ -1271,8 +1271,8 @@ mod tests {
 
     #[test]
     fn role_search_matches_in_order() {
-        assert!(fuzzy("grd", "gravecord red"));
-        assert!(!fuzzy("dg", "gravecord red"));
+        assert!(fuzzy("grd", "phonyx red"));
+        assert!(!fuzzy("dg", "phonyx red"));
         assert!(fuzzy("", "anything"));
     }
 }

@@ -23,7 +23,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-const STORE: &str = "gravecord-plugins";
+const STORE: &str = "phonyx-plugins";
 
 static SX_FILTERS: &[FileFilter] = &[
     FileFilter {

@@ -1,4 +1,4 @@
-//! gravecord's Windows installer. See `docs/installer.md`. Elsewhere only the platform-neutral parts build (the payload
+//! phonyx's Windows installer. See `docs/installer.md`. Elsewhere only the platform-neutral parts build (the payload
 //! format `cargo xtask package` writes, the paths and the wording) and the program says it is Windows only.
 #![deny(unsafe_code)]
 
@@ -32,7 +32,7 @@ pub fn run() -> i32 {
     let options = match paths::parse_args(std::env::args().skip(1)) {
         Ok(options) => options,
         Err(message) => {
-            dialog::error(None, "gravecord setup", &message);
+            dialog::error(None, "phonyx setup", &message);
             return 2;
         }
     };
@@ -66,7 +66,7 @@ pub fn run() -> i32 {
             if silent {
                 eprintln!("{message}");
             } else {
-                dialog::error(None, "gravecord setup", &message);
+                dialog::error(None, "phonyx setup", &message);
             }
             1
         }
@@ -75,7 +75,7 @@ pub fn run() -> i32 {
 
 #[cfg(windows)]
 pub(crate) fn log_failure(message: &str) {
-    let path = std::env::temp_dir().join("gravecord-setup.log");
+    let path = std::env::temp_dir().join("phonyx-setup.log");
     let _ = std::fs::write(path, message);
 }
 
@@ -91,7 +91,7 @@ fn setup(options: Options, exe: &Path) -> anyhow::Result<i32> {
         )
     {
         let err = (page == paths::ShotPage::UpdateSplashError).then(|| {
-            "Could not replace gravecord.exe: Access is denied. Close gravecord and retry."
+            "Could not replace phonyx.exe: Access is denied. Close phonyx and retry."
                 .to_owned()
         });
         let ok = update_ui::screenshot(
@@ -115,7 +115,7 @@ fn setup(options: Options, exe: &Path) -> anyhow::Result<i32> {
 
     if options.silent {
         let archive = archive.ok_or_else(|| anyhow::anyhow!("this setup has no payload"))?;
-        // A folder named on the command line gets the same checks and the same `gravecord` subfolder rule as the Change
+        // A folder named on the command line gets the same checks and the same `phonyx` subfolder rule as the Change
         // button in the window.
         let dir = match &options.dir {
             Some(chosen) => paths::resolve_from_disk(chosen).map_err(anyhow::Error::msg)?,
@@ -129,7 +129,7 @@ fn setup(options: Options, exe: &Path) -> anyhow::Result<i32> {
         let old = install::read_manifest(&dir);
         let desktop = winsys::desktop_dir().ok();
         let plan = install::Plan::silent(dir, old.as_ref(), desktop.as_deref(), &options);
-        close_running(&plan.dir.join("gravecord.exe"), true)?;
+        close_running(&plan.dir.join("phonyx.exe"), true)?;
         install::install(&archive, &stub, &plan, &mut |_, _| {})?;
         return Ok(0);
     }
@@ -144,7 +144,7 @@ fn setup(options: Options, exe: &Path) -> anyhow::Result<i32> {
     });
     let data_dir = match &options.data_dir {
         Some(dir) => dir.clone(),
-        None => winsys::local_app_data()?.join("gravecord"),
+        None => winsys::local_app_data()?.join("phonyx"),
     };
     Ok(ui::run(ui::Start {
         dir: options.dir.unwrap_or(default_dir),
@@ -166,7 +166,7 @@ fn uninstall(options: &Options, exe: &Path) -> anyhow::Result<i32> {
     };
     let data_dir = match &options.data_dir {
         Some(dir) => dir.clone(),
-        None => winsys::local_app_data()?.join("gravecord"),
+        None => winsys::local_app_data()?.join("phonyx"),
     };
     let mut purge = options.purge_data;
     if !options.silent {
@@ -175,7 +175,7 @@ fn uninstall(options: &Options, exe: &Path) -> anyhow::Result<i32> {
         }
         purge = !dialog::ask_keep_data(None, &data_dir);
     }
-    close_running(&dir.join("gravecord.exe"), options.silent)?;
+    close_running(&dir.join("phonyx.exe"), options.silent)?;
     install::uninstall(
         &dir,
         &install::Removal {
@@ -184,7 +184,7 @@ fn uninstall(options: &Options, exe: &Path) -> anyhow::Result<i32> {
         },
     )?;
     if !options.silent {
-        dialog::info(None, "Uninstall gravecord", "gravecord was removed.");
+        dialog::info(None, "Uninstall phonyx", "phonyx was removed.");
     }
     // This exe is the last file in the folder; it can only be deleted once it has exited. The helper is started
     // only now, after the dialog is gone, and waits for this process by id.
@@ -202,7 +202,7 @@ fn close_running(exe: &Path, silent: bool) -> anyhow::Result<()> {
     if silent {
         anyhow::ensure!(
             winsys::ask_to_close(exe, std::time::Duration::from_secs(8)),
-            "gravecord is still running; close it and run setup again."
+            "phonyx is still running; close it and run setup again."
         );
         Ok(())
     } else {
@@ -214,7 +214,7 @@ fn close_running(exe: &Path, silent: bool) -> anyhow::Result<()> {
 #[cfg(not(windows))]
 pub fn run() -> i32 {
     eprintln!(
-        "gravecord-setup installs gravecord on Windows; on this platform use the release archive."
+        "phonyx-setup installs phonyx on Windows; on this platform use the release archive."
     );
     1
 }
