@@ -147,6 +147,8 @@ jobs:
     env:
       CARGO_TERM_COLOR: always
       CARGO_INCREMENTAL: "0"
+      # rust-toolchain.toml names the Windows toolchain; this overrides it as the Windows job does.
+      RUSTUP_TOOLCHAIN: "1.98.1"
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -270,7 +272,7 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git/db
             target-final
-          key: cargo-macos-${{ matrix.arch }}-${{ hashFiles(Cargo.lock) }}-${{ github.sha }}
+          key: cargo-macos-${{ matrix.arch }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
           restore-keys: cargo-macos-${{ matrix.arch }}-
 
       - name: Package (zip, dmg)
