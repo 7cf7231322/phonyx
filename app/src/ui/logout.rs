@@ -32,6 +32,8 @@ impl Root {
     /// nor a voice state is sent from here. Every sound of the session stops with it; after this the view rings no
     /// more, whatever reaches it.
     pub fn end_account_session(&mut self, cx: &mut Context<Self>) {
+        // Not in the pinned client: EventLogs notes that the session ended (`plugin_hooks/events_journal.rs`).
+        self.event_log_session_end();
         self.ring_audio.end();
         self.stores.calls.connection_closed();
         if self.call.is_some() {

@@ -554,6 +554,10 @@ pub(in crate::ui) fn relationship_removed_by_you(
     guild: Option<Id>,
     group: Option<Id>,
 ) {
+    // Not in the pinned client: EventLogs does not log a removal of your own as "removed you".
+    if let Some(user) = friend {
+        super::events_journal::mark_self_removed(user);
+    }
     if current().is_none() {
         return;
     }

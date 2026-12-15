@@ -5041,12 +5041,36 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "EventLogs",
         name: "EventLogs",
-        description: "Journal des suppressions, modifications, mentions, vocal et amis, gardé sur ce PC. Pour le lire : clic droit sur ton panneau en bas à gauche, « Journal des événements ».",
+        description: "Journal des événements, gardé sur ce PC et jamais envoyé : messages supprimés ou modifiés, mentions (pings), amis (ajout, retrait, demandes, blocage), vocal (arrivées, départs, micro, casque, stream), arrivées, départs, bannissements et exclusions temporaires sur les serveurs. Pour le lire : le bouton Journal dans la barre d'en-tête du salon (en haut à droite). Réglages par serveur dans l'onglet Réglages du journal.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/eventLogs/index.tsx",
         authors: &["Nightcord contributors"],
         default_on: false,
-        settings: &[],
+        settings: &[
+            Setting {
+                key: "keepLogsOnRestart",
+                label: "Garder le journal au redémarrage",
+                description: "Écrit les messages supprimés ou modifiés, les pings et les amis dans un fichier de ce PC (2000 entrées au plus) et les remet au démarrage. Désactivé : rien n'est écrit sur le disque et le journal repart à zéro.",
+                kind: Kind::Switch { default: false },
+            },
+            Setting {
+                key: "ignoreBots",
+                label: "Ignorer les bots",
+                description: "Ne note ni les modifications ni les suppressions de messages des bots et des webhooks.",
+                kind: Kind::Switch { default: true },
+            },
+            Setting {
+                key: "maxLogsLimit",
+                label: "Nombre maximal d'entrées",
+                description: "Limite le nombre d'entrées gardées en mémoire (0 = illimité, dans la limite de 5000).",
+                kind: Kind::Number {
+                    default: 0.,
+                    min: 0.,
+                    max: 5000.,
+                    step: 50.,
+                },
+            },
+        ],
     },
     Def {
         id: "ExitSounds",

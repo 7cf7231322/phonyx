@@ -21,7 +21,7 @@ mod share_alert;
 mod status_cycler;
 mod voice_info;
 mod anti_move;
-mod events_journal;
+pub(in crate::ui) mod events_journal;
 mod server_extras;
 mod typing_friends;
 mod alt_krisp_switch;
