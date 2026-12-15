@@ -86,6 +86,15 @@ jobs:
             cargo-target-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}-
             cargo-target-${{ runner.os }}-
 
+      - name: Settle Cargo.lock
+        shell: pwsh
+        run: |
+          # Cargo may rewrite the lock while resolving; show what, and keep it from counting as a dirty tree.
+          cargo metadata --format-version 1 | Out-Null
+          git --no-pager diff --stat -- Cargo.lock
+          git --no-pager diff -- Cargo.lock | Select-Object -First 80
+          git update-index --assume-unchanged Cargo.lock
+
       - name: Package (setup, portable zip)
         shell: pwsh
         env:

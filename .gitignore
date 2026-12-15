@@ -1,4 +1,6 @@
 /target/
+/target-final/
+/dist/
 /design/
 /vendor/
 /secrets.toml
