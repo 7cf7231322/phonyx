@@ -3356,6 +3356,7 @@ impl Root {
                     self.soundboard.guild_delete(guild);
                     // `MemberVerificationFormStore` (60175) forgets the server's form.
                     self.onboarding_prompts.verification_forms.remove(&guild);
+                    self.anti_nickname_guild_deleted(&data);
                 }
                 if name == "GUILD_MEMBER_UPDATE" {
                     self.guide_member_updated(&data, cx);
@@ -4070,7 +4071,7 @@ impl Root {
                     || self.sidebar_chat_dm_created(&key, &body, cx)
                     || self.login_with_qr_fetched(&key, &body, cx)
                     || self.export_dm_fetched(&key, &body, cx)
-                    || self.scam_links_fetched(&key, &body)
+                    || self.scam_links_fetched(&key, &body, cx)
                     || self.voice_dictation_fetched(&key, &body, cx)
                     || self.summary_fetched(&key, &body, cx)
                     || self.save_media_fetched(&key, &body, cx)
@@ -18969,6 +18970,7 @@ impl Render for Root {
             window,
         );
         self.onboarding_note_focus(window, cx);
+        self.anti_nickname_frame();
         self.activity_host_frame(window, cx);
         self.rest_captcha_frame(window, cx);
         self.provider_player_frame(window, cx);

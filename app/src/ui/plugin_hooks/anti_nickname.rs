@@ -6,6 +6,7 @@ use crate::plugins::nickname_keeper::Keeper;
 use crate::plugins::{self};
 use dc_state::{Id, permissions};
 use serde_json::{Value, json};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{LazyLock, Mutex};
 
 const ID: &str = "AntiNickname";
@@ -52,6 +53,32 @@ impl Root {
         let guild = own_update(data, me)?;
         let member = self.stores.my_members_by_guild.get(&guild)?;
         Some(member["nick"].as_str().map(str::to_owned))
+    }
+
+    /// A `GUILD_DELETE`: that server's kept nickname goes at once (an outage, `unavailable`, keeps it).
+    pub(in crate::ui) fn anti_nickname_guild_deleted(&self, data: &Value) {
+        if data["unavailable"] == true {
+            return;
+        }
+        let Some(guild) = data["id"].as_str().and_then(|id| id.parse::<Id>().ok()) else {
+            return;
+        };
+        KEEPER
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .retain(|kept| guild != kept);
+    }
+
+    /// Each frame (cheap: acts only when the plugins' state changed): the plugin turned off forgets what it kept.
+    pub(in crate::ui) fn anti_nickname_frame(&self) {
+        static SEEN: AtomicU64 = AtomicU64::new(u64::MAX);
+        let revision = plugins::revision();
+        if SEEN.swap(revision, Ordering::Relaxed) == revision {
+            return;
+        }
+        if plugins::bypassed() || !plugins::on(ID) {
+            reset_keeper();
+        }
     }
 
     /// After it: puts the earlier nickname back, where this account may change its own.

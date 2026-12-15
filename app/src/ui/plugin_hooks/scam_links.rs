@@ -54,18 +54,8 @@ impl Root {
             }
             return;
         };
-        // Messages held back while the list was loading are scanned first (the fetch answer has no `cx`, so the
-        // next message after it releases them).
-        let held: Vec<(String, String, String)> = PENDING
-            .lock()
-            .unwrap_or_else(|e| e.into_inner())
-            .drain(..)
-            .collect();
-        for (author_id, author, content) in held {
-            if Some(author_id.as_str()) != me.as_deref() {
-                self.scam_links_scan(&author, &content, &list, cx);
-            }
-        }
+        // Normally empty: the fetch answer scans what was held. Anything left (plugin toggled mid-load) goes first.
+        self.scam_links_scan_pending(&list, cx);
         if data["author"]["id"].as_str() == me.as_deref() {
             return;
         }
@@ -91,16 +81,42 @@ impl Root {
         }
     }
 
-    pub(in crate::ui) fn scam_links_fetched(&mut self, key: &str, body: &Value) -> bool {
+    pub(in crate::ui) fn scam_links_fetched(
+        &mut self,
+        key: &str,
+        body: &Value,
+        cx: &mut Context<Self>,
+    ) -> bool {
         if key != KEY {
             return false;
         }
         match body["body"].as_str() {
             Some(text) if body["ok"].as_bool() == Some(true) => {
-                *LIST.lock().unwrap_or_else(|e| e.into_inner()) = Some(Arc::new(parse_list(text)));
+                let list = Arc::new(parse_list(text));
+                *LIST.lock().unwrap_or_else(|e| e.into_inner()) = Some(list.clone());
+                // The list is here: scan what arrived while it loaded, now rather than at the next message.
+                self.scam_links_scan_pending(&list, cx);
             }
             _ => REQUESTED.store(false, Ordering::Relaxed),
         }
         true
+    }
+
+    /// Scans the messages held back while the list was loading, oldest first.
+    fn scam_links_scan_pending(&mut self, list: &HashSet<String>, cx: &mut Context<Self>) {
+        let me = self.stores.current_user.as_ref().map(|user| user.id.to_string());
+        let held: Vec<(String, String, String)> = PENDING
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .drain(..)
+            .collect();
+        if crate::plugins::bypassed() || !crate::plugins::on(ID) {
+            return;
+        }
+        for (author_id, author, content) in held {
+            if Some(author_id.as_str()) != me.as_deref() {
+                self.scam_links_scan(&author, &content, list, cx);
+            }
+        }
     }
 }

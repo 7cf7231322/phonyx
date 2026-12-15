@@ -43,14 +43,9 @@ fn text_of(id: &str, key: &str) -> String {
         .to_owned()
 }
 
-/// This plugin's key, else the one already given to VoiceDictation.
+/// The Groq key shared with VoiceDictation, from the credential store.
 fn api_key() -> String {
-    let own = text_of(ID, "apiKey");
-    if own.is_empty() {
-        text_of("VoiceDictation", "apiKey")
-    } else {
-        own
-    }
+    super::groq_key::api_key()
 }
 
 /// The last `CHARS` characters of `lines`, starting on a whole line.
