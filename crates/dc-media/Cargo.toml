@@ -20,6 +20,10 @@ thiserror.workspace = true
 tracing.workspace = true
 zune-jpeg = "0.5"
 
+# rav1d 1.1.0 lacks the assembly offsets header for Apple Silicon.
+[target.'cfg(not(all(target_os = "macos", target_arch = "aarch64")))'.dependencies]
+rav1d = { workspace = true, features = ["asm"] }
+
 [target.'cfg(windows)'.dependencies]
 windows-core = "0.62"
 windows = { version = "0.62", features = [
