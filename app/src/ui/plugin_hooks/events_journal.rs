@@ -45,6 +45,34 @@ fn write_line(line: &str) {
     }
 }
 
+/// Most characters of a message the journal keeps.
+const MAX_TEXT: usize = 200;
+
+/// Message text as the journal may store it: addresses cut by the log redactor, `password`/`token` style pairs,
+/// token-shaped strings and long hex/base64 runs hidden, then cut to [`MAX_TEXT`] characters.
+fn clean(text: &str) -> String {
+    static PAIR: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"(?i)\b(password|passwd|pwd|token|secret|api[_-]?key|authorization)\b\s*[:=]\s*\S+",
+        )
+        .expect("the rule compiles")
+    });
+    static LONG: LazyLock<regex::Regex> = LazyLock::new(|| {
+        regex::Regex::new(
+            r"[A-Za-z0-9+/_=-]{32,}|(?i:\bmfa\.[A-Za-z0-9_-]{20,})|[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{20,}",
+        )
+        .expect("the rule compiles")
+    });
+    let urls = dc_http::redact::text(text);
+    let pairs = PAIR.replace_all(urls.as_ref(), "$1=[redacted]");
+    let safe = LONG.replace_all(pairs.as_ref(), "[redacted]");
+    let mut out: String = safe.chars().take(MAX_TEXT).collect();
+    if safe.chars().count() > MAX_TEXT {
+        out.push('…');
+    }
+    out
+}
+
 fn note(what: String) {
     let time = chrono::Local::now().format("%d/%m %H:%M:%S").to_string();
     let line = JOURNAL
@@ -105,12 +133,17 @@ impl Root {
                 };
                 let place = self.journal_channel(channel);
                 if name == "MESSAGE_DELETE" {
-                    note(format!("Message de {author} supprimé dans {place} : {before}"));
+                    note(format!(
+                        "Message de {author} supprimé dans {place} : {}",
+                        clean(&before)
+                    ));
                 } else if let Some(after) = data["content"].as_str()
                     && after != before
                 {
                     note(format!(
-                        "Message de {author} modifié dans {place} : « {before} » devient « {after} »"
+                        "Message de {author} modifié dans {place} : « {} » devient « {} »",
+                        clean(&before),
+                        clean(after)
                     ));
                 }
             }
@@ -124,8 +157,9 @@ impl Root {
                     let author = data["author"]["username"].as_str().unwrap_or("?");
                     let content = data["content"].as_str().unwrap_or("");
                     note(format!(
-                        "{author} t'a mentionné dans {} : {content}",
-                        self.journal_channel(channel)
+                        "{author} t'a mentionné dans {} : {}",
+                        self.journal_channel(channel),
+                        clean(content)
                     ));
                 }
             }

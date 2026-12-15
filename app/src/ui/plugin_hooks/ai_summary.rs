@@ -13,6 +13,7 @@ use gpui::{
 };
 use serde_json::{Value, json};
 use std::cell::RefCell;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 const ID: &str = "AiSummarizer";
 const KEY: &str = "phonix-summary";
@@ -22,8 +23,13 @@ const MESSAGES: usize = 100;
 const CHARS: usize = 12_000;
 
 thread_local! {
-    static SUMMARY: RefCell<Option<String>> = const { RefCell::new(None) };
+    /// The summary shown, with the channel it is for.
+    static SUMMARY: RefCell<Option<(Id, String)>> = const { RefCell::new(None) };
+    /// The response key and channel of the latest summary asked for; any other answer is stale.
+    static LATEST: RefCell<Option<(String, Id)>> = const { RefCell::new(None) };
 }
+
+static REQUESTS: AtomicU64 = AtomicU64::new(1);
 
 fn on() -> bool {
     !plugins::bypassed() && plugins::on(ID)
@@ -106,8 +112,10 @@ impl Root {
         let from = lines.len().saturating_sub(MESSAGES);
         let joined = lines[from..].join("\n");
         plugins::note(ID);
+        let request_key = format!("{KEY}-{}", REQUESTS.fetch_add(1, Ordering::Relaxed));
+        LATEST.with(|slot| *slot.borrow_mut() = Some((request_key.clone(), channel)));
         let _ = self.requests.send(Request::PluginService {
-            key: KEY.to_owned(),
+            key: request_key,
             method: reqwest::Method::POST,
             url: URL.to_owned(),
             bearer: Some(key),
@@ -130,12 +138,23 @@ impl Root {
         body: &Value,
         cx: &mut Context<Self>,
     ) -> bool {
-        if key != KEY {
+        if !key.starts_with(KEY) {
             return false;
+        }
+        // Only the latest request's answer counts, and only while its channel is the open one.
+        let Some((_, channel)) = LATEST.with(|slot| {
+            let mut slot = slot.borrow_mut();
+            let is_latest = slot.as_ref().is_some_and(|(latest, _)| latest == key);
+            if is_latest { slot.take() } else { None }
+        }) else {
+            return true;
+        };
+        if self.channel != Some(channel) {
+            return true;
         }
         match body["body"]["choices"][0]["message"]["content"].as_str() {
             Some(text) if body["ok"].as_bool() == Some(true) => {
-                SUMMARY.with(|slot| *slot.borrow_mut() = Some(text.to_owned()));
+                SUMMARY.with(|slot| *slot.borrow_mut() = Some((channel, text.to_owned())));
                 cx.notify();
             }
             _ => self.put_app_toast("Le résumé a échoué.".to_owned(), false, cx),
@@ -144,7 +163,10 @@ impl Root {
     }
 
     pub(in crate::ui) fn summary_modal(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let text = SUMMARY.with(|slot| slot.borrow().clone())?;
+        let (channel, text) = SUMMARY.with(|slot| slot.borrow().clone())?;
+        if self.channel != Some(channel) {
+            return None;
+        }
         let copy = text.clone();
         let close = |cx: &mut Context<Self>| {
             SUMMARY.with(|slot| slot.borrow_mut().take());

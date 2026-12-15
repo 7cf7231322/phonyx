@@ -446,8 +446,9 @@ pub(crate) fn outgoing(content: &str) -> String {
     if !bypassed() && on("Unindent") {
         content = outgoing_text::unindent_message(&content);
     }
-    // Not a message InvisibleChat hid text in: its payload is made of these characters.
-    if !bypassed() && on("ZeroWidthSanitizer") && !invisible_chat::has_hidden_message(&content) {
+    // Not a message InvisibleChat hid text in (the plugin on, and a real payload of its own): its payload is made of
+    // these characters. Anything else, such as pasted `a\u{2060}b\u{200B}c`, is sanitized.
+    if !bypassed() && on("ZeroWidthSanitizer") && !(on("InvisibleChat") && invisible_chat::is_payload(&content)) {
         content = zero_width::sanitize(&content);
     }
     content

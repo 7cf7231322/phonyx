@@ -657,6 +657,7 @@ impl Root {
                 .map(|file| std::fs::metadata(&file.path).map_or(0, |meta| meta.len()))
                 .collect()
         };
+        self.self_destruct_capture(&nonce);
         self.send_ui.begin(
             id,
             LocalSend {
@@ -728,6 +729,10 @@ impl Root {
                 self.set_slowmode(channel, dc_state::slowmode::Kind::SendMessage, None, cx);
                 if self.send_ui.sends.contains_key(&id) {
                     let real_id = json_id(&body["id"]);
+                    // The echo may already have scheduled it; the captured entry is taken once.
+                    if let Some(real_id) = real_id {
+                        self.self_destruct_schedule(nonce, &channel.to_string(), &real_id.to_string(), cx);
+                    }
                     // Transfer/confirm the arrival before dispatching MESSAGE_CREATE so the
                     // response never counts as a fresh incoming arrival (even when the REST
                     // body omits `nonce` or the local send animation already finished).
@@ -748,9 +753,15 @@ impl Root {
                     }
                 }
             }
-            Outcome::Failed(failure) => self.send_failed(channel, id, &failure, cx),
+            Outcome::Failed(failure) => {
+                self.self_destruct_forget(nonce);
+                self.send_failed(channel, id, &failure, cx);
+            }
             // A cancelled or silently failed upload leaves no row and no failed message.
-            Outcome::Dropped => self.drop_local(channel, id),
+            Outcome::Dropped => {
+                self.self_destruct_forget(nonce);
+                self.drop_local(channel, id);
+            }
         }
         self.send_pump();
         let anchor = self.scroll_anchor();

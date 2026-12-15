@@ -789,6 +789,17 @@ impl Root {
                 Peek::Empty
             };
         };
+        if self.stream_proof_covers(message.id) {
+            return self.peek_row(
+                &plain_spans("Hidden message".to_owned()),
+                None,
+                activity_icons,
+                hovered,
+                text_color,
+                base,
+                cx,
+            );
+        }
         let Some(content) = content_of(message.as_ref()) else {
             return if has_activity {
                 // Keep the full activity line (e.g. `The Outlast Trials` + icon) instead of dropping

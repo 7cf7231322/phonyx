@@ -13,6 +13,16 @@ pub(crate) struct Keeper {
 }
 
 impl Keeper {
+    /// Forgets every kept nickname and every retry count.
+    pub(crate) fn reset(&mut self) {
+        self.kept.clear();
+    }
+
+    /// Forgets every server that `keep` turns down.
+    pub(crate) fn retain(&mut self, mut keep: impl FnMut(u64) -> bool) {
+        self.kept.retain(|guild, _| keep(*guild));
+    }
+
     /// The nickname of `guild` went from `before` to `after`. `Some` asks for the nickname to put back, itself
     /// `None` for no nickname.
     pub(crate) fn changed(
@@ -47,6 +57,14 @@ mod tests {
         assert_eq!(keeper.changed(1, Some("Alex"), Some("Clown")), Some(Some("Alex".to_owned())));
         assert_eq!(keeper.changed(1, Some("Clown"), Some("Alex")), None);
         assert_eq!(keeper.changed(2, None, Some("Clown")), Some(None));
+    }
+
+    #[test]
+    fn reset_drops_the_old_nickname() {
+        let mut keeper = Keeper::default();
+        assert_eq!(keeper.changed(1, Some("Alex"), Some("Clown")), Some(Some("Alex".to_owned())));
+        keeper.reset();
+        assert_eq!(keeper.changed(1, Some("Sam"), Some("Clown")), Some(Some("Sam".to_owned())));
     }
 
     #[test]

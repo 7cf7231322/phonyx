@@ -58,6 +58,7 @@ impl std::fmt::Display for ImportError {
 pub(crate) fn export(state: &State) -> Value {
     let mut value = state.to_value();
     strip_credentials(&mut value);
+    strip_personal(&mut value);
     if let Some(object) = value.as_object_mut() {
         object.insert("format".to_owned(), json!(FORMAT));
         object.insert("version".to_owned(), json!(VERSION));
@@ -168,6 +169,25 @@ fn credential_name(key: &str) -> bool {
     ["token", "password", "secret", "apikey", "api_key", "cookie"]
         .iter()
         .any(|word| key.contains(word))
+}
+
+/// Personal message content that a shareable backup must not carry: (plugin id, setting key).
+const PERSONAL_SETTINGS: &[(&str, &str)] = &[("QuickMessages", "messages")];
+
+/// Removes the personal content settings of `PERSONAL_SETTINGS` from an exported `{ plugins: { id: { settings } } }`.
+fn strip_personal(value: &mut Value) {
+    let Some(plugins) = value.get_mut("plugins").and_then(Value::as_object_mut) else {
+        return;
+    };
+    for (id, key) in PERSONAL_SETTINGS {
+        if let Some(settings) = plugins
+            .get_mut(*id)
+            .and_then(|entry| entry.get_mut("settings"))
+            .and_then(Value::as_object_mut)
+        {
+            settings.remove(*key);
+        }
+    }
 }
 
 /// Removes every setting that holds a credential, at any depth: a backup is a file people share.

@@ -31,6 +31,20 @@ pub(crate) fn has_hidden_message(content: &str) -> bool {
     false
 }
 
+/// Whether `content` really carries a payload this plugin wrote: its zero-width stream opens with the header marker,
+/// closes with the end marker and decodes (`decode_zero_width`) to a packet of nonce, tag and at least one cipher byte.
+/// The password is not known here, so the tag is not checked.
+pub(crate) fn is_payload(content: &str) -> bool {
+    let stream: String = content
+        .chars()
+        .filter(|c| ZW_ALPHABET.contains(c))
+        .collect();
+    stream.starts_with('\u{2060}')
+        && stream.ends_with('\u{2061}')
+        && stream.chars().count() >= 2
+        && decode_zero_width(content).is_some_and(|packet| packet.len() >= 17)
+}
+
 fn derive_keys(password: &str, nonce: &[u8; 8]) -> ([u8; 32], [u8; 32]) {
     let mut enc = Sha256::new();
     enc.update(b"phonyx-ic-enc:");
