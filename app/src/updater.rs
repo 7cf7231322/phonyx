@@ -328,6 +328,9 @@ pub enum Asset {
     Setup,
     #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
     AppImage,
+    /// macOS: `phonyx-<version>-macos-<arch>.zip` holding Phonyx.app, with its signed `.manifest` beside it.
+    #[cfg_attr(not(target_os = "macos"), allow(dead_code))]
+    MacApp,
 }
 
 /// The AppImage's companions in the release.
@@ -343,6 +346,15 @@ pub struct AppImageAssets {
 fn is_appimage_asset(name: &str) -> bool {
     name.starts_with("phonyx-")
         && name.ends_with(&format!("-{}.AppImage", std::env::consts::ARCH))
+}
+
+/// Whether `name` is a release's macOS zip for this machine (`phonyx-<version>-macos-arm64.zip` or `-x86_64.zip`).
+fn is_mac_asset(name: &str) -> bool {
+    let arch = match std::env::consts::ARCH {
+        "aarch64" => "arm64",
+        other => other,
+    };
+    name.starts_with("phonyx-") && name.ends_with(&format!("-macos-{arch}.zip"))
 }
 
 /// An update the feed offers: a GitHub release as the REST API describes it (`GET /repos/{owner}/{repo}/releases/latest`
@@ -412,6 +424,9 @@ impl Manifest {
             Asset::AppImage => assets()
                 .find(|asset| asset["name"].as_str().is_some_and(is_appimage_asset))
                 .context("the release has no AppImage")?,
+            Asset::MacApp => assets()
+                .find(|asset| asset["name"].as_str().is_some_and(is_mac_asset))
+                .context("the release has no macOS zip")?,
         };
         let name = asset["name"].as_str().unwrap_or_default().to_owned();
         let text = |key: &str| {
@@ -461,6 +476,14 @@ impl Manifest {
         let url = address(asset)?;
         let appimage = match kind {
             Asset::Setup => None,
+            // The zip needs only its signed manifest; `zsync` is the zip itself and is not read.
+            Asset::MacApp => Some(AppImageAssets {
+                zsync: url.clone(),
+                manifest: address(
+                    named(&format!("{name}.manifest"))
+                        .with_context(|| format!("the release has no {name}.manifest"))?,
+                )?,
+            }),
             Asset::AppImage => {
                 let companion = |suffix: &str| -> Result<Url> {
                     address(
@@ -1417,25 +1440,42 @@ pub fn configured_feed() -> Result<Url> {
 
 /// The title bar button was clicked while "Update Ready!" showed: starts the verified setup file. The caller quits
 /// the app afterwards; the setup waits for it to close and starts the new one (`--launch`).
+///
+/// The staged update is claimed once: it is taken out of `READY` for the launch, under the lock, so a second click or
+/// a second caller finds none. It is put back only when starting the setup failed, so the button can be tried again.
 pub fn quit_and_install() -> Result<()> {
-    let ready = READY
-        .lock()
-        .ok()
-        .and_then(|ready| ready.clone())
-        .context("no update is ready")?;
+    let mut slot = READY.lock().ok().context("no update is ready")?;
+    let ready = slot.take().context("no update is ready")?;
+    let result = launch_ready(&ready);
+    if result.is_err() {
+        *slot = Some(ready);
+    }
+    result
+}
+
+fn launch_ready(ready: &Ready) -> Result<()> {
     #[cfg(target_os = "linux")]
     if let Some(target) = appimage_path() {
         return replace_appimage(
-            &ready,
+            ready,
             &target,
             crate::storage::is_capture_run(),
             relaunch_when_closed,
         );
     }
+    #[cfg(target_os = "macos")]
+    if let Some(bundle) = app_bundle_path() {
+        return replace_app_bundle(
+            ready,
+            &bundle,
+            crate::storage::is_capture_run(),
+            relaunch_bundle_when_closed,
+        );
+    }
     let exe = std::env::current_exe()?;
     let dir = installed_dir(&exe).context("this copy of phonyx is not installed")?;
     apply_with(
-        &ready,
+        ready,
         &dir,
         crate::storage::is_capture_run(),
         spawn_detached,
@@ -1450,7 +1490,7 @@ pub fn attach(sender: UnboundedSender<Update>) {
     }
     // The releases carry a Windows setup and a Linux AppImage: elsewhere the app is updated by replacing its archive or
     // package, and nothing is checked or downloaded.
-    if !cfg!(any(windows, target_os = "linux")) {
+    if !cfg!(any(windows, target_os = "linux", target_os = "macos")) {
         let _ = sender;
         set_status(|status| status.not_installed = true);
         return;
@@ -1590,7 +1630,11 @@ fn updatable() -> Option<(Asset, Option<PathBuf>)> {
     {
         appimage_path().map(|path| (Asset::AppImage, Some(path)))
     }
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(target_os = "macos")]
+    {
+        app_bundle_path().map(|path| (Asset::MacApp, Some(path)))
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
     {
         let exe = std::env::current_exe().ok()?;
         installed_dir(&exe).map(|_| (Asset::Setup, None))
@@ -1677,7 +1721,7 @@ async fn refresh(
     let manifest = *manifest;
     let wanted = match source.kind {
         Asset::Setup => source.dir.join(final_name(&manifest.version)),
-        Asset::AppImage => source.dir.join(&manifest.name),
+        Asset::AppImage | Asset::MacApp => source.dir.join(&manifest.name),
     };
     keep.extend([
         wanted.clone(),
@@ -1703,12 +1747,19 @@ async fn refresh(
         (Asset::AppImage, None) => bail!("no running AppImage to update"),
         #[cfg(not(target_os = "linux"))]
         (Asset::AppImage, _) => bail!("AppImage updates are supported on Linux only"),
+        #[cfg(target_os = "macos")]
+        (Asset::MacApp, _) => {
+            fetch_mac_zip(source.client, &manifest, source.dir, source.public_key, progress).await?
+        }
+        #[cfg(not(target_os = "macos"))]
+        (Asset::MacApp, _) => bail!("app bundle updates are supported on macOS only"),
         (Asset::Setup, _) => {
-            fetch_verified(
+            fetch_verified_on(
                 source.client,
                 &manifest,
                 source.dir,
                 source.public_key,
+                Some(channel),
                 progress,
             )
             .await?
@@ -1728,8 +1779,20 @@ pub async fn fetch_verified(
     public_key: &[u8; 32],
     progress: &dyn Fn(u64, u64),
 ) -> Result<PathBuf> {
+    fetch_verified_on(client, manifest, dir, public_key, None, progress).await
+}
+
+/// [`fetch_verified`], and with `channel` given the signed manifest must also name that channel ([`verify_signed_on`]).
+pub async fn fetch_verified_on(
+    client: &reqwest::Client,
+    manifest: &Manifest,
+    dir: &Path,
+    public_key: &[u8; 32],
+    channel: Option<Channel>,
+    progress: &dyn Fn(u64, u64),
+) -> Result<PathBuf> {
     let path = download(client, manifest, dir, progress).await?;
-    if let Err(error) = verify_signed(&path, &manifest.version, public_key) {
+    if let Err(error) = verify_signed_on(&path, &manifest.version, channel, public_key) {
         let _ = std::fs::remove_file(&path);
         return Err(error);
     }
@@ -1743,6 +1806,17 @@ pub async fn fetch_verified(
 /// manifest verifies before and after the setup is signed. As P.T.'s updater does, the release itself carries
 /// no file of ours; a release swapped for another build, or one an outsider uploads, fails here.
 pub fn verify_signed(path: &Path, version: &Version, public_key: &[u8; 32]) -> Result<()> {
+    verify_signed_on(path, version, None, public_key)
+}
+
+/// [`verify_signed`], and with `channel` given the signed manifest must name that channel too: a build signed for
+/// the other channel is refused even though its signature is good.
+pub fn verify_signed_on(
+    path: &Path,
+    version: &Version,
+    channel: Option<Channel>,
+    public_key: &[u8; 32],
+) -> Result<()> {
     use ed25519_dalek::{Signature, Verifier, VerifyingKey};
     let file = std::fs::read(path).context("could not read the downloaded file")?;
     let (body, manifest, signature) =
@@ -1763,6 +1837,15 @@ pub fn verify_signed(path: &Path, version: &Version, public_key: &[u8; 32]) -> R
         .context("the signed update manifest names no version")?;
     if &named != version {
         bail!("the setup is version {named}, not the {version} the release names");
+    }
+    if let Some(channel) = channel {
+        let signed = manifest["channel"].as_str().unwrap_or_default();
+        if signed != channel.key() {
+            bail!(
+                "the setup is signed for the {signed:?} channel, not the {} one that was asked for",
+                channel.key()
+            );
+        }
     }
     let package = &manifest["package"];
     if package["size"].as_u64() != Some(body.len() as u64) {
@@ -1787,10 +1870,10 @@ pub fn appimage_path() -> Option<PathBuf> {
 }
 
 /// A zsync control file or an update manifest larger than this is not read (a 150 MB AppImage's is about 250 KB).
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 const MAX_SIDECAR_BYTES: usize = 16 << 20;
 
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 async fn fetch_small(client: &reqwest::Client, url: &Url) -> Result<Vec<u8>> {
     let response = client.get(url.clone()).send().await?;
     if !response.status().is_success() {
@@ -1802,7 +1885,7 @@ async fn fetch_small(client: &reqwest::Client, url: &Url) -> Result<Vec<u8>> {
 /// Checks an AppImage's update manifest (`cargo xtask package-linux --appimage`): the Ed25519 signature over the
 /// manifest against `public_key`, then that it names the release's version, the AppImage's name and size, and the
 /// SHA-256 GitHub reports for it. Returns that SHA-256, which the assembled file must have.
-#[cfg_attr(not(any(target_os = "linux", test)), allow(dead_code))]
+#[cfg_attr(not(any(target_os = "linux", target_os = "macos", test)), allow(dead_code))]
 pub fn verify_appimage_manifest(
     signed: &[u8],
     release: &Manifest,
@@ -1981,6 +2064,136 @@ fn relaunch_when_closed(appimage: &Path) -> std::io::Result<()> {
         ])
         .arg(std::process::id().to_string())
         .arg(appimage)
+        .stdin(std::process::Stdio::null())
+        .process_group(0)
+        .spawn()
+        .map(drop)
+}
+
+// ---- the macOS app bundle ----
+
+/// The running `Phonyx.app` when this process is its executable (`Contents/MacOS/phonyx`) and the bundle can be replaced:
+/// not a disk image's volume, and not the read-only copy Gatekeeper runs a freshly downloaded app from (App
+/// Translocation: move the app to Applications first).
+#[cfg(target_os = "macos")]
+pub fn app_bundle_path() -> Option<PathBuf> {
+    let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
+    let macos = exe.parent()?;
+    let contents = macos.parent()?;
+    let bundle = contents.parent()?;
+    let ok = macos.file_name()? == "MacOS"
+        && contents.file_name()? == "Contents"
+        && bundle.extension()? == "app";
+    let text = bundle.to_string_lossy();
+    (ok && !text.starts_with("/Volumes/") && !text.contains("/AppTranslocation/"))
+        .then(|| bundle.to_owned())
+}
+
+/// Downloads the release's zip into `dir`: the signed manifest first ([`verify_appimage_manifest`]), then the file,
+/// checked against the manifest's SHA-256 and size. A file left by an earlier run is reused when it verifies.
+#[cfg(target_os = "macos")]
+async fn fetch_mac_zip(
+    client: &reqwest::Client,
+    manifest: &Manifest,
+    dir: &Path,
+    public_key: &[u8; 32],
+    progress: &dyn Fn(u64, u64),
+) -> Result<PathBuf> {
+    let assets = manifest
+        .appimage
+        .as_ref()
+        .context("the release has no macOS update files")?;
+    std::fs::create_dir_all(dir)?;
+    let signed = fetch_small(client, &assets.manifest).await?;
+    let sha256 = verify_appimage_manifest(&signed, manifest, public_key)?;
+    let done = dir.join(&manifest.name);
+    if done.exists() {
+        if verify_file(&done, manifest.size, &sha256).is_ok() {
+            return Ok(done);
+        }
+        let _ = std::fs::remove_file(&done);
+    }
+    let part = dir.join(format!("{}.part", manifest.name));
+    for attempt in 0..2 {
+        match fetch_into(client, manifest, &part, progress).await {
+            Ok(()) => break,
+            Err(Fetch::Restart) if attempt == 0 => {
+                let _ = std::fs::remove_file(&part);
+            }
+            Err(Fetch::Restart) => {
+                let _ = std::fs::remove_file(&part);
+                bail!("the server would not serve the zip");
+            }
+            Err(Fetch::Failed(error)) => return Err(error),
+        }
+    }
+    if let Err(error) = verify_file(&part, manifest.size, &sha256) {
+        let _ = std::fs::remove_file(&part);
+        return Err(error);
+    }
+    std::fs::rename(&part, &done).context("could not finish the downloaded file")?;
+    Ok(done)
+}
+
+/// Puts the verified zip's `Phonyx.app` in place of `bundle`: unpacked with `ditto` into a folder beside it, the old
+/// bundle renamed aside, the new one renamed in, the old one deleted. The running copy keeps its open files. Then
+/// `relaunch` starts the new bundle once this process has quit. Refused in a capture run.
+#[cfg(target_os = "macos")]
+pub fn replace_app_bundle(
+    ready: &Ready,
+    bundle: &Path,
+    capture: bool,
+    relaunch: impl FnOnce(&Path) -> std::io::Result<()>,
+) -> Result<()> {
+    if capture {
+        bail!("updates are never applied from a capture run");
+    }
+    verify_file(&ready.path, ready.manifest.size, &ready.manifest.sha256)?;
+    let parent = bundle.parent().context("the app has no folder")?;
+    let staging = parent.join(".phonyx-update");
+    let old = parent.join(".phonyx-old.app");
+    let _ = std::fs::remove_dir_all(&staging);
+    let _ = std::fs::remove_dir_all(&old);
+    std::fs::create_dir_all(&staging).context("could not write beside the app")?;
+    let unpacked = std::process::Command::new("/usr/bin/ditto")
+        .args(["-x", "-k"])
+        .arg(&ready.path)
+        .arg(&staging)
+        .status();
+    let fresh = staging.join("Phonyx.app");
+    if !unpacked.is_ok_and(|status| status.success())
+        || !fresh.join("Contents/MacOS/phonyx").is_file()
+    {
+        let _ = std::fs::remove_dir_all(&staging);
+        bail!("the update could not be unpacked");
+    }
+    if let Err(error) = std::fs::rename(bundle, &old) {
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(error).context("could not move the old app aside");
+    }
+    if let Err(error) = std::fs::rename(&fresh, bundle) {
+        let _ = std::fs::rename(&old, bundle);
+        let _ = std::fs::remove_dir_all(&staging);
+        return Err(error).context("could not put the new app in place");
+    }
+    let _ = std::fs::remove_dir_all(&staging);
+    let _ = std::fs::remove_dir_all(&old);
+    let _ = std::fs::remove_file(&ready.path);
+    relaunch(bundle).context("could not start the updated app")
+}
+
+/// Opens `bundle` once this process has quit: phonyx runs one copy at a time.
+#[cfg(target_os = "macos")]
+fn relaunch_bundle_when_closed(bundle: &Path) -> std::io::Result<()> {
+    use std::os::unix::process::CommandExt;
+    std::process::Command::new("/bin/sh")
+        .args([
+            "-c",
+            "while kill -0 \"$1\" 2>/dev/null; do sleep 0.2; done; exec /usr/bin/open -n \"$2\"",
+            "sh",
+        ])
+        .arg(std::process::id().to_string())
+        .arg(bundle)
         .stdin(std::process::Stdio::null())
         .process_group(0)
         .spawn()

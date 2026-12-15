@@ -188,7 +188,7 @@ fn arch_package(repo: &Path, dist: &Path, staged: &Path, version: &str) -> Resul
 
 /// The AppImage's update manifest, as the updater reads it (`updater::verify_appimage_manifest`): the format, version
 /// and channel of the Windows one, and the AppImage's name, size and SHA-256; with its Ed25519 signature, in hex.
-fn signed_manifest(
+pub(crate) fn signed_manifest(
     version: &str,
     channel: &str,
     name: &str,
@@ -320,7 +320,7 @@ fn appimage(
 }
 
 /// Writes `SHA256SUMS` in `dist` for `files` (all inside it), in the format `sha256sum -c` reads.
-fn write_checksums(dist: &Path, files: &[PathBuf]) -> Result<PathBuf> {
+pub(crate) fn write_checksums(dist: &Path, files: &[PathBuf]) -> Result<PathBuf> {
     use sha2::{Digest, Sha256};
     let mut text = String::new();
     for file in files {

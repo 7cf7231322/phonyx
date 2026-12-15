@@ -80,6 +80,9 @@ pub fn wanted() -> WindowDecorations {
 
 /// Whether phonyx's own window buttons show: always on Windows, on Linux only while it draws the frame.
 pub fn own_window_controls() -> bool {
+    if cfg!(target_os = "macos") {
+        return false;
+    }
     !cfg!(target_os = "linux") || CLIENT.load(Ordering::Relaxed)
 }
 

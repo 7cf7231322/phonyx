@@ -961,10 +961,15 @@ fn test_key() -> ed25519_dalek::SigningKey {
 
 fn signed_setup(body: &[u8], version: &str, key: &ed25519_dalek::SigningKey) -> Vec<u8> {
     use ed25519_dalek::Signer;
+    let channel = if version.contains("-nightly.") {
+        "nightly"
+    } else {
+        "stable"
+    };
     let manifest = serde_json::to_vec(&serde_json::json!({
         "format": 1,
         "version": version,
-        "channel": "nightly",
+        "channel": channel,
         "package": {"name": "phonyx-setup.exe", "size": body.len(), "sha256": hex(&digest(body))},
     }))
     .unwrap();

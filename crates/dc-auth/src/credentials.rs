@@ -1,5 +1,6 @@
 //! The OS credential store holds the login token. Windows Credential Manager, generic credentials; on Linux the Secret
-//! Service, or a sealed file when the session has none (`credentials/linux.rs`).
+//! Service, or a sealed file when the session has none (`credentials/linux.rs`); on macOS the user's login keychain,
+//! as generic password items.
 //!
 //! Adapted from Serein (MIT OR Apache-2.0): `apps/desktop/src/credentials.rs` and `crates/platform/src/login_keyring.rs`.
 //! Kept from there: one worker thread orders every read, write and delete, each waits at most five seconds, a late
@@ -257,7 +258,43 @@ mod linux;
 #[cfg(target_os = "linux")]
 use linux as native;
 
-#[cfg(not(any(windows, target_os = "linux")))]
+/// The login keychain, through Keychain Services (the `security-framework` crate). One generic password item per target
+/// name (`phonyx/session`, `phonyx/account-<id>`): the target is the item's service, the account is fixed. An app that
+/// is not signed with a stable identity (an ad-hoc signature) may be asked by macOS to allow access to an item it made
+/// under an earlier build; the answer is stored with the item.
+#[cfg(target_os = "macos")]
+mod native {
+    use super::CredentialError;
+    use security_framework::passwords::{
+        delete_generic_password, get_generic_password, set_generic_password,
+    };
+
+    const ACCOUNT: &str = "phonyx";
+    /// `errSecItemNotFound`: there is no such item.
+    const ITEM_NOT_FOUND: i32 = -25300;
+
+    pub fn read(target: &str) -> Result<Option<Vec<u8>>, CredentialError> {
+        match get_generic_password(target, ACCOUNT) {
+            Ok(bytes) => Ok(Some(bytes)),
+            Err(error) if error.code() == ITEM_NOT_FOUND => Ok(None),
+            Err(_) => Err(CredentialError::Unavailable),
+        }
+    }
+
+    pub fn write(target: &str, secret: &[u8]) -> Result<(), CredentialError> {
+        set_generic_password(target, ACCOUNT, secret).map_err(|_| CredentialError::Unavailable)
+    }
+
+    pub fn delete(target: &str) -> Result<(), CredentialError> {
+        match delete_generic_password(target, ACCOUNT) {
+            Ok(()) => Ok(()),
+            Err(error) if error.code() == ITEM_NOT_FOUND => Ok(()),
+            Err(_) => Err(CredentialError::Unavailable),
+        }
+    }
+}
+
+#[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
 mod native {
     use super::CredentialError;
 
@@ -347,8 +384,8 @@ mod tests {
         assert_eq!(calls.load(Ordering::SeqCst), 1);
     }
 
-    /// Real Credential Manager round trip under a test-only service name, deleted at the end.
-    #[cfg(windows)]
+    /// Real Credential Manager (or macOS keychain) round trip under a test-only service name, deleted at the end.
+    #[cfg(any(windows, target_os = "macos"))]
     #[test]
     fn credential_manager_round_trip() {
         let service = format!("phonyx-test-{}", std::process::id());

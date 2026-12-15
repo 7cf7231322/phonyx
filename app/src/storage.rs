@@ -59,14 +59,19 @@ pub fn settings_writes_blocked() -> bool {
     cfg!(feature = "capture") && std::env::var_os("PHONYX_NO_SETTINGS_WRITE").is_some()
 }
 
-/// The per-user folder the data folder sits in: `%LOCALAPPDATA%` on Windows; elsewhere `$XDG_CONFIG_HOME`, else
-/// `~/.config`, where Electron keeps the official client's data on Linux.
+/// The per-user folder the data folder sits in: `%LOCALAPPDATA%` on Windows; `~/Library/Application Support` on macOS,
+/// where Electron keeps the official client's data; elsewhere `$XDG_CONFIG_HOME`, else `~/.config`, where Electron keeps
+/// it on Linux.
 pub fn local_app_data() -> Option<PathBuf> {
     #[cfg(windows)]
     {
         std::env::var_os("LOCALAPPDATA").map(PathBuf::from)
     }
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    {
+        home_dir().map(|home| home.join("Library").join("Application Support"))
+    }
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         std::env::var_os("XDG_CONFIG_HOME")
             .filter(|dir| !dir.is_empty())

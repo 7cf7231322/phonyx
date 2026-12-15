@@ -69,7 +69,11 @@ fn dirs_cache_root() -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("LOCALAPPDATA").or_else(|| std::env::var_os("APPDATA")) {
         return Some(PathBuf::from(dir).join("phonyx").join("cache"));
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "macos")]
+    if let Some(home) = std::env::var_os("HOME") {
+        return Some(PathBuf::from(home).join("Library/Caches/phonyx"));
+    }
+    #[cfg(all(not(target_os = "windows"), not(target_os = "macos")))]
     if let Some(dir) = std::env::var_os("XDG_CACHE_HOME") {
         return Some(PathBuf::from(dir).join("phonyx"));
     } else if let Some(home) = std::env::var_os("HOME") {

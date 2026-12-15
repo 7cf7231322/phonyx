@@ -62,7 +62,24 @@ fn wait_for_exit(pid: u32) {
     }
 }
 
-#[cfg(not(windows))]
+/// macOS has no `/proc`: `kill -0` says whether the process is still there.
+#[cfg(target_os = "macos")]
+fn wait_for_exit(pid: u32) {
+    let started = std::time::Instant::now();
+    while started.elapsed() < WAIT_LIMIT {
+        let alive = std::process::Command::new("/bin/kill")
+            .args(["-0", &pid.to_string()])
+            .stderr(std::process::Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success());
+        if !alive {
+            return;
+        }
+        std::thread::sleep(Duration::from_millis(100));
+    }
+}
+
+#[cfg(all(not(windows), not(target_os = "macos")))]
 fn wait_for_exit(pid: u32) {
     let alive = std::path::PathBuf::from(format!("/proc/{pid}"));
     let started = std::time::Instant::now();

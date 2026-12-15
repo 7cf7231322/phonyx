@@ -131,6 +131,14 @@ fn assets_in(exe: Option<&Path>, cwd: Option<&Path>, development: bool) -> Optio
         .and_then(Path::parent)
         .map(|dir| dir.join("app/assets"))
         .filter(|path| path.is_dir());
+    // A macOS bundle keeps them in Contents/Resources, the exe in Contents/MacOS.
+    #[cfg(target_os = "macos")]
+    let beside = beside.or_else(|| {
+        exe.and_then(Path::parent)
+            .and_then(Path::parent)
+            .map(|contents| contents.join("Resources/app/assets"))
+            .filter(|path| path.is_dir())
+    });
     beside.or_else(|| {
         if !development {
             return None;
@@ -950,7 +958,8 @@ fn run() -> Result<()> {
                                 title: Some(
                             crate::ui::plugin_hooks::title::window_base_title("phonyx").into(),
                         ),
-                                appears_transparent: true,
+                                // macOS keeps its own title bar (traffic lights) above the app's.
+                                appears_transparent: !cfg!(target_os = "macos"),
                                 ..Default::default()
                             }),
                             // No window and no flash when started to the tray; no focus theft when started by Windows.
@@ -985,14 +994,14 @@ fn run() -> Result<()> {
                     let main_window = window.window_id();
                     cx.on_window_closed(move |cx, closed| {
                         ui::image_cache::window_closed(closed.as_u64(), cx);
-                        #[cfg(any(target_os = "windows", target_os = "linux"))]
+                        #[cfg(any(target_os = "windows", target_os = "linux", target_os = "macos"))]
                         // The desktop main-window close handler quits even when popouts remain.
                         // Close-to-tray intercepts the native close before the window is removed.
                         if closed == main_window {
                             storage::flush();
                             cx.quit();
                         }
-                        #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+                        #[cfg(not(any(target_os = "windows", target_os = "linux", target_os = "macos")))]
                         let _ = main_window;
                     })
                     .detach();
