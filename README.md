@@ -45,17 +45,6 @@ Phonyx reprend toute la base de Gravecord et y ajoute :
 Ce qui n'a **pas** été repris, par choix : envoi en masse, usurpation, surveillance d'autres utilisateurs, copie de
 serveurs, manipulation de jetons de compte, contournement de la modération.
 
-## Compiler
-
-Sur Windows, avec Rust 1.98.1, NASM et LLVM (pour `libclang`) installés :
-
-```powershell
-cargo build --release -p gravecord
-```
-
-Le binaire sort à `target\release\phonyx.exe`. Le script local `C:\phx\build.ps1` (du mainteneur) règle
-`RUSTUP_TOOLCHAIN`, le `PATH` NASM et `LIBCLANG_PATH` à sa place.
-
 ## Branches
 
 - **`main`** : la branche de travail Phonyx, avec tout le renommage, la CI et les plugins ajoutés.
