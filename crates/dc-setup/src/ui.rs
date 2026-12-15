@@ -73,7 +73,7 @@ struct App {
     /// The focus ring shows only after the keyboard has been used.
     keyboard: bool,
     tracking: bool,
-    /// After Copy details: whether the clipboard took the text. Cleared by a timer.
+    /// After Copier le détail: whether the clipboard took the text. Cleared by a timer.
     copied: Option<bool>,
     error: String,
     archive: Option<Arc<Archive>>,
@@ -206,7 +206,7 @@ impl App {
                             self.dir = dir;
                         }
                         Err(message) => {
-                            dialog::error(Some(self.hwnd), "Choose another folder", &message);
+                            dialog::error(Some(self.hwnd), "Choisir un autre dossier", &message);
                         }
                     }
                     self.repaint();
@@ -256,8 +256,7 @@ impl App {
     fn start_install(&mut self) {
         let Some(archive) = self.archive.clone() else {
             self.fail(
-                "This setup file has no program attached. Download phonyx-setup.exe again."
-                    .into(),
+                "This setup file has no program attached. Download phonyx-setup.exe again.".into(),
             );
             return;
         };
@@ -267,7 +266,7 @@ impl App {
         }
         self.set_page(Page::Installing);
         self.shared.permille.store(0, Ordering::Relaxed);
-        *self.shared.status.lock().unwrap() = "Preparing".into();
+        *self.shared.status.lock().unwrap() = "Préparation".into();
         self.repaint();
 
         // Over an install, its key and shortcut names stay; the checkbox decides the desktop shortcut.
@@ -296,10 +295,38 @@ impl App {
     }
 
     fn paint(&self, hdc: HDC) {
-        let colors = draw::palette();
+        let mut colors = draw::palette();
+        colors.brand = draw::rgb((102, 69, 219));
+        colors.brand_hover = draw::rgb((119, 87, 234));
+        colors.brand_pressed = draw::rgb((80, 49, 187));
         let fonts = &self.fonts;
         unsafe {
             SetBkMode(hdc, TRANSPARENT);
+            let (step, label) = match self.page {
+                Page::Welcome => (1, "01   Options"),
+                Page::Installing => (2, "02   Installation"),
+                Page::Done => (3, "03   Terminé"),
+                Page::Failed => (0, "Interrompu"),
+            };
+            let badge = self.rect(350, 32, 488, 62);
+            draw::round(hdc, badge, self.px(15), colors.panel);
+            draw::text(
+                hdc,
+                fonts.strong,
+                colors.text,
+                badge,
+                label,
+                DT_CENTER | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
+            );
+            for i in 0..3 {
+                let x = 32 + i * 154;
+                draw::round(
+                    hdc,
+                    self.rect(x, 89, x + 148, 93),
+                    self.px(2),
+                    if i < step { colors.brand } else { colors.track },
+                );
+            }
             draw::logo(hdc, &colors, self.px(32), self.px(26), self.px(48));
             draw::text(
                 hdc,
@@ -310,8 +337,8 @@ impl App {
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
             let subtitle = match &self.version {
-                Some(version) => format!("Native Discord client  \u{b7}  version {version}"),
-                None => "Native Discord client".to_owned(),
+                Some(version) => format!("Client Discord natif  \u{b7}  version {version}"),
+                None => "Client Discord natif".to_owned(),
             };
             draw::text(
                 hdc,
@@ -357,7 +384,7 @@ impl App {
                 fonts.caption,
                 colors.muted,
                 self.rect(32, 108, 488, 128),
-                "Install location",
+                "Dossier d’installation",
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
             let field = self.rect(32, 134, 396, 170);
@@ -380,7 +407,7 @@ impl App {
                 &shown,
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
-            self.push(hdc, colors, Button::Change, "Change", false);
+            self.push(hdc, colors, Button::Change, "Modifier", false);
 
             if let Some(rect) = self.rect_of(Button::Desktop) {
                 draw::checkbox(
@@ -390,7 +417,7 @@ impl App {
                     self.scale,
                     &CheckView {
                         rect,
-                        label: "Create a desktop shortcut",
+                        label: "Créer un raccourci sur le Bureau",
                         on: self.desktop,
                         face: self.face(Button::Desktop),
                     },
@@ -399,9 +426,9 @@ impl App {
             self.paint_webview(hdc, colors);
 
             let note = if self.updating {
-                "phonyx is already installed here. Setup updates it and keeps your settings."
+                "Vos réglages seront conservés lors de la mise à jour."
             } else {
-                "Installs for your user only. No administrator rights needed."
+                "Pour votre compte uniquement, sans droits administrateur."
             };
             draw::wrapped_centered(
                 hdc,
@@ -414,7 +441,11 @@ impl App {
                 hdc,
                 colors,
                 Button::Install,
-                if self.updating { "Update" } else { "Install" },
+                if self.updating {
+                    "Mettre à jour"
+                } else {
+                    "Installer"
+                },
                 true,
             );
         }
@@ -431,9 +462,9 @@ impl App {
                 colors.text,
                 self.rect(32, 110, 488, 146),
                 if self.updating {
-                    "Updating phonyx"
+                    "Mise à jour de Phonyx"
                 } else {
-                    "Installing phonyx"
+                    "Installation de Phonyx"
                 },
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
@@ -442,7 +473,12 @@ impl App {
                 fonts.body,
                 colors.text,
                 self.rect(32, 168, 400, 192),
-                wording::step_words(&status),
+                match wording::step_words(&status) {
+                    "Copying files" => "Copie des fichiers",
+                    "Creating shortcuts" => "Création des raccourcis",
+                    "Finishing" => "Finalisation",
+                    other => other,
+                },
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
             draw::text(
@@ -473,7 +509,7 @@ impl App {
                 fonts.caption,
                 colors.muted,
                 self.rect(32, 224, 488, 244),
-                "Please keep this window open.",
+                "Gardez cette fenêtre ouverte.",
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
         }
@@ -491,9 +527,9 @@ impl App {
                 colors.text,
                 self.rect(80, 110, 488, 146),
                 if self.updating {
-                    "phonyx is updated."
+                    "Phonyx est à jour."
                 } else {
-                    "phonyx is installed."
+                    "Phonyx est installé."
                 },
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
@@ -502,12 +538,12 @@ impl App {
                 fonts.body,
                 colors.muted,
                 self.rect(80, 150, 488, 174),
-                "Start it now, or open it later from the Start menu.",
+                "Ouvrez Phonyx maintenant ou depuis le menu Démarrer.",
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
             self.paint_webview(hdc, colors);
-            self.push(hdc, colors, Button::Close, "Close", false);
-            self.push(hdc, colors, Button::Launch, "Launch phonyx", true);
+            self.push(hdc, colors, Button::Close, "Fermer", false);
+            self.push(hdc, colors, Button::Launch, "Ouvrir Phonyx", true);
         }
     }
 
@@ -529,7 +565,7 @@ impl App {
                 fonts.title,
                 colors.text,
                 self.rect(80, 110, 488, 146),
-                "Setup could not finish",
+                "Échec de l’installation",
                 DT_LEFT | DT_SINGLELINE | DT_VCENTER | DT_NOPREFIX,
             );
             let panel = self.rect(32, 160, 488, 252);
@@ -565,15 +601,15 @@ impl App {
                 fonts.caption,
                 colors.muted,
                 self.rect(32, 258, 488, 292),
-                "Close any program that may be using phonyx, then run setup again. If it still fails, copy the details and send them with your report.",
+                "Fermez les applications qui utilisent Phonyx et réessayez. Si le problème persiste, joignez les détails à votre signalement.",
             );
             let label = match self.copied {
-                None => "Copy details",
-                Some(true) => "Copied",
-                Some(false) => "Could not copy",
+                None => "Copier le détail",
+                Some(true) => "Copié",
+                Some(false) => "Copie impossible",
             };
             self.push(hdc, colors, Button::Copy, label, false);
-            self.push(hdc, colors, Button::Close, "Close", true);
+            self.push(hdc, colors, Button::Close, "Fermer", true);
         }
     }
 
@@ -590,14 +626,14 @@ impl App {
                 fonts.caption,
                 colors.muted,
                 self.rect(46, 228, 474, 246),
-                "The WebView2 Runtime is not installed. Captcha and activities need it.",
+                "WebView2 est requis pour les captchas et les activités.",
                 DT_LEFT | DT_WORDBREAK | DT_NOPREFIX,
             );
             let Some(rect) = self.rect_of(Button::Link) else {
                 return;
             };
             let face = self.face(Button::Link);
-            let label = "Open the Microsoft download page";
+            let label = "Télécharger chez Microsoft";
             let shown = RECT {
                 right: rect.left + draw::text_width(hdc, fonts.link, label),
                 ..rect
