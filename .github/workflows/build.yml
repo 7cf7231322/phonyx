@@ -3,7 +3,11 @@ name: build phonyx.exe
 on:
   push:
     branches: [main, plugins]
+    tags: ["v*"]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -83,22 +87,46 @@ jobs:
             cargo-target-${{ runner.os }}-${{ hashFiles('rust-toolchain.toml', 'Cargo.lock') }}-
             cargo-target-${{ runner.os }}-
 
-      - name: Build phonyx.exe (release)
+      - name: Package (setup, portable zip)
         shell: pwsh
         env:
           CARGO_TARGET_DIR: target-final
           CARGO_PROFILE_RELEASE_OPT_LEVEL: "3"
+          PHONYX_RELEASE_SEED: ${{ secrets.PHONYX_RELEASE_SEED }}
         run: |
-          cargo build --release -p phonyx
-          if (-not (Test-Path 'target-final\release\phonyx.exe')) {
-            throw 'phonyx.exe was not produced'
+          $ErrorActionPreference = 'Stop'
+          if (-not $env:PHONYX_RELEASE_SEED) { throw 'the PHONYX_RELEASE_SEED secret is missing' }
+          $keys = Join-Path $env:RUNNER_TEMP 'phonyx-release-keys'
+          New-Item -ItemType Directory -Path $keys -Force | Out-Null
+          [IO.File]::WriteAllText((Join-Path $keys 'phonyx-release-ed25519.seed'), $env:PHONYX_RELEASE_SEED.Trim())
+          $env:PHONYX_RELEASE_KEYS = $keys
+          $env:PHONYX_DIST_DIR = Join-Path $PWD 'dist'
+          # The package is made only from a clean tree whose commit is on main. A branch build is stamped dirty instead.
+          if ($env:GITHUB_REF -eq 'refs/heads/main' -or $env:GITHUB_REF -like 'refs/tags/v*') {
+            git checkout -q -B main
+            cargo xtask package --portable-zip
+          } else {
+            cargo xtask package --portable-zip --allow-dirty
           }
-          Get-Item target-final\release\phonyx.exe | Select-Object Name,Length,LastWriteTime
+          Get-ChildItem dist | Select-Object Name,Length
 
-      - name: Upload phonyx.exe
+      - name: Upload the setup and the portable zip
         uses: actions/upload-artifact@v4
         with:
           name: phonyx-${{ github.sha }}
-          path: target-final/release/phonyx.exe
+          path: |
+            dist/phonyx-setup.exe
+            dist/*.zip
           if-no-files-found: error
           retention-days: 14
+
+      - name: Attach to the release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $files = @('dist/phonyx-setup.exe') + (Get-ChildItem dist -Filter *.zip | ForEach-Object { $_.FullName })
+          gh release view $env:GITHUB_REF_NAME 2>$null
+          if ($LASTEXITCODE -ne 0) { gh release create $env:GITHUB_REF_NAME --title "Phonyx $env:GITHUB_REF_NAME" --notes "Phonyx $env:GITHUB_REF_NAME" }
+          gh release upload $env:GITHUB_REF_NAME @files --clobber

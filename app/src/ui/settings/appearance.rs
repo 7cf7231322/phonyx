@@ -553,11 +553,9 @@ impl Root {
     /// The picture the server rail's Home button wears instead of Clyde (`nd` of module 396655): the in-app icon
     /// worn now, once it is not the default one and its picture has arrived.
     pub(in crate::ui) fn rail_app_icon(&self) -> Option<Arc<Image>> {
-        let index = self.app_icon_selected();
-        if index == 0 {
-            return None;
-        }
-        self.images.get(&app_icon_key(index)).cloned()
+        // Phonyx always wears its own flame on the Home button. The in-app icon an account picked on Discord's side
+        // (the Discord ghost on a blurple tile) is not shown here.
+        None
     }
 
     /// Asks for the stored in-app icon's picture, so the Home button can wear it before Appearance ever opens.
