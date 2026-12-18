@@ -2400,6 +2400,20 @@ impl Root {
                     .text_color(palette.token("--text-default"))
                     .child(member_since(user_id)),
             )
+            .when(crate::plugins::on("ShowID"), |this| {
+                this.child(
+                    div()
+                        .id(SharedString::from(format!("sidebar-show-id-{user_id}")))
+                        .cursor_pointer()
+                        .text_size(px(14.))
+                        .line_height(px(18.))
+                        .text_color(palette.token("--text-default"))
+                        .child(format!("User ID: {user_id}"))
+                        .on_click(cx.listener(move |_, _, _, cx| {
+                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(user_id.to_string()));
+                        })),
+                )
+            })
             .into_any_element();
         let warning = self.profile_fetch_warning(user_id);
         if non_user_bot {

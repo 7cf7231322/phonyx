@@ -21,6 +21,7 @@ mod share_alert;
 mod status_cycler;
 mod voice_info;
 mod anti_move;
+pub(in crate::ui) mod clear_dms;
 pub(in crate::ui) mod events_journal;
 mod server_extras;
 mod typing_friends;

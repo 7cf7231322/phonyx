@@ -12,6 +12,7 @@
 //! place it acts, so a switch takes effect on the next frame without a restart.
 
 mod backup;
+mod abbreviation;
 pub(crate) mod better_audio_player;
 pub(crate) mod better_backreading;
 pub(crate) mod better_forwards;
@@ -458,6 +459,25 @@ pub(crate) fn outgoing(content: &str) -> String {
 /// (`onBeforeMessageSend` alone), in their order: TextReplace, SendTimestamps, WriteUpperCase, PolishWording, Signature.
 pub(crate) fn outgoing_send(content: &str, channel: Option<dc_state::Id>) -> String {
     let mut content = outgoing(content);
+    if !bypassed() && on("Abbreviation") {
+        let (entries, exact, case_sensitive) = with(|state| {
+            let entries = state.value("Abbreviation", "abbreviations")
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(|row| {
+                    let abbreviation = row.get("abbrev")?.as_str()?.trim();
+                    let phrase = row.get("phrase")?.as_str()?.trim();
+                    (!abbreviation.is_empty() && !phrase.is_empty())
+                        .then(|| (abbreviation.to_owned(), phrase.to_owned()))
+                })
+                .collect();
+            let exact = state.value("Abbreviation", "matchMode").as_str() == Some("exact");
+            let case_sensitive = state.value("Abbreviation", "caseSensitive").as_bool() == Some(true);
+            (entries, exact, case_sensitive)
+        });
+        content = abbreviation::replace(&content, &entries, exact, case_sensitive);
+    }
     if !bypassed() && on("NoCaps") {
         content = no_caps::calm(&content).into_owned();
     }

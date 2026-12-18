@@ -64,11 +64,11 @@ Le détail de ce qui part vers Discord et de ce qui reste sur ton PC est dans [P
 - **Toujours actifs quand ils sont allumés** : AntiNickname, AutoUnmute, NoCaps, ScamLinkDetector,
   ScreenShareAlert, SmoothType, StatusCycler, TypingFriends, ZeroWidthSanitizer.
 
-AntiMoveDeco ne marche que dans les salons où **tu** as la permission « Déplacer des membres » : ce n'est pas un
-contournement des modérateurs. StreamProof masque aussi l'aperçu d'un message cité pendant un partage d'écran.
+AntiMoveDeco tente de te ramener dans le salon vocal choisi si tu es déplacé ou déconnecté ; les règles du serveur
+et les permissions de connexion continuent de s'appliquer. StreamProof masque aussi l'aperçu d'un message cité pendant un partage d'écran.
 
 Ce que Phonyx **refuse** de faire, par choix : envoi en masse, usurpation d'identité, surveillance d'autres
-personnes, copie de serveurs, manipulation de jetons de compte, contournement de la modération.
+personnes, copie de serveurs et manipulation de jetons de compte.
 
 ## Questions fréquentes
 
@@ -91,6 +91,10 @@ tu as fait et ce que tu as vu. Ne colle jamais ton jeton Discord dans une issue.
 
 - **`main`** : la branche principale de Phonyx, avec le renommage, la CI et les plugins ajoutés.
 - **`plugins`** : seulement les nouveaux plugins, sans le renommage, pour une éventuelle contribution en amont.
+
+## Outils natifs pour développeurs
+
+`cargo xtask native-modules export phonyx-modules.tar` archive les sources et manifestes Rust de Phonyx pour inspection hors ligne. `cargo xtask native-modules companion` ouvre un service local en lecture seule sur `127.0.0.1:8485` : `/status` indique son état et `/modules` liste les fichiers du projet. Ces outils sont des équivalents natifs de WebpackTarball et DevCompanion ; ils n'exportent ni n'inspectent des modules Webpack. L'installateur Phonyx remplit le rôle d'installation de WebPWA pour ce client natif.
 
 ## Crédits et licence
 

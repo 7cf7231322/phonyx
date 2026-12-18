@@ -512,6 +512,7 @@ pub(super) enum Act {
     PluginVoiceServer,
     PluginAntiMove,
     PluginEventLog,
+    PluginClearDms,
     PluginBoostCount,
     PluginWearTag,
     /// Not in the pinned client: HideMessages' "Hide DM" (`plugin_hooks/hide_messages.rs`).
@@ -866,6 +867,7 @@ impl Act {
         Act::PluginVoiceServer,
         Act::PluginAntiMove,
         Act::PluginEventLog,
+        Act::PluginClearDms,
         Act::PluginBoostCount,
         Act::PluginWearTag,
         Act::PluginHideDm,
@@ -1187,6 +1189,7 @@ impl Act {
             Act::PluginVoiceServer => 279,
             Act::PluginAntiMove => 280,
             Act::PluginEventLog => 281,
+            Act::PluginClearDms => 284,
             Act::PluginBoostCount => 282,
             Act::PluginWearTag => 283,
             Act::PluginHideDm => 213,
@@ -1364,6 +1367,7 @@ pub(super) fn status(act: Act) -> Status {
         | Act::PluginVoiceServer
         | Act::PluginAntiMove
         | Act::PluginEventLog
+        | Act::PluginClearDms
         | Act::PluginBoostCount
         | Act::PluginWearTag
         | Act::PluginHideDm
@@ -6798,6 +6802,7 @@ impl Root {
         let items = self.with_voice_server_row(items, target);
         let items = self.with_anti_move_row(items, target);
         let items = self.with_event_log_row(items, target);
+        let items = self.with_clear_dms_row(items, target);
         let items = self.with_server_extra_rows(items, target);
         // Not in the pinned client: HideMessages' "Hide DM" (`plugin_hooks/hide_messages.rs`).
         let items = self.with_hide_dm_row(items, target);
@@ -7369,6 +7374,9 @@ impl Root {
             (Act::PluginVoiceServer, _) => self.copy_voice_server(cx),
             (Act::PluginAntiMove, _) => self.toggle_anti_move(cx),
             (Act::PluginEventLog, _) => self.open_event_log(cx),
+            (Act::PluginClearDms, Target::Dm(_) | Target::OverlayDm(_)) => {
+                self.open_clear_dms(cx)
+            }
             (Act::PluginBoostCount, target) => self.copy_boost_count(target, cx),
             (Act::PluginWearTag, target) => self.wear_server_tag(target),
             (Act::PluginHideDm, Target::Dm(channel)) => {

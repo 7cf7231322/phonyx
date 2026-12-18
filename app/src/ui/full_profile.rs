@@ -3657,6 +3657,20 @@ impl Root {
                                     ),
                                 ),
                             )
+                            .when(crate::plugins::on("ShowID"), |this| {
+                                this.child(section(Some("User ID")).child(
+                                    div()
+                                        .id(SharedString::from(format!("full-profile-show-id-{id}")))
+                                        .cursor_pointer()
+                                        .text_size(px(14.))
+                                        .line_height(px(18.))
+                                        .text_color(default)
+                                        .child(id.to_string())
+                                        .on_click(cx.listener(move |_, _, _, cx| {
+                                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(id.to_string()));
+                                        })),
+                                ))
+                            })
                             // Not in the pinned client: VoiceStats' "Voice Time" (`plugin_hooks/voice_stats.rs`).
                             .children(self.voice_time_section(id, false, strong, default))
                             .when_some(friend_since, |d, date| {

@@ -129,6 +129,7 @@ pub(crate) fn tags_for(id: &str) -> &'static [PluginTag] {
         "CleanChannelName" => &[Appearance, Customisation, Chat, Emotes, Servers],
         "CleanerChannelGroups" => &[Appearance, Customisation, Chat, Organisation, Servers],
         "ClearURLs" => &[Privacy, Utility],
+        "ClearDMs" => &[Utility],
         "ClickableRoles" => &[Appearance, Roles],
         "ClientSideBlock" => &[Utility],
         "ClientTheme" => &[Appearance, Customisation],

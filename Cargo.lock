@@ -1962,6 +1962,7 @@ dependencies = [
  "rand_core 0.6.4",
  "reqwest",
  "rsa",
+ "security-framework",
  "serde",
  "serde_json",
  "sha2",
@@ -3910,83 +3911,6 @@ dependencies = [
  "windows-core 0.62.2",
  "windows-numerics 0.3.1",
  "windows-registry",
-]
-
-[[package]]
-name = "phonyx"
-version = "0.6.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "chrono",
- "crc32fast",
- "dc-auth",
- "dc-callsim",
- "dc-clips",
- "dc-detect",
- "dc-gateway",
- "dc-hotkey",
- "dc-http",
- "dc-intl",
- "dc-markdown",
- "dc-media",
- "dc-overlay",
- "dc-proto",
- "dc-release",
- "dc-rpc",
- "dc-state",
- "dc-themes",
- "dc-tokens",
- "dc-voice",
- "dc-webauthn",
- "dc-webhost",
- "ed25519-dalek",
- "embed-resource",
- "flate2",
- "futures-util",
- "gpui",
- "gpui_platform",
- "iana-time-zone",
- "icu_segmenter",
- "image",
- "ksni",
- "log",
- "md-5",
- "openh264",
- "percent-encoding",
- "png 0.18.1",
- "qrcode",
- "rand 0.9.5",
- "rasterlottie",
- "raw-window-handle",
- "realfft",
- "regex",
- "reqwest",
- "resvg",
- "serde",
- "serde_json",
- "sha2",
- "spellbook",
- "sys-locale",
- "tiny-skia 0.12.0",
- "tokio",
- "tokio-tungstenite",
- "tracing",
- "tracing-subscriber",
- "ttf-parser",
- "tts",
- "unicode-bidi",
- "unicode-normalization",
- "unicode-segmentation",
- "ureq",
- "url",
- "uuid",
- "windows 0.62.2",
- "wuff",
- "zbus",
- "zeroize",
- "zstd 0.13.4",
- "zsync-rs",
 ]
 
 [[package]]
@@ -7089,6 +7013,83 @@ dependencies = [
 ]
 
 [[package]]
+name = "phonyx"
+version = "0.6.1"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "chrono",
+ "crc32fast",
+ "dc-auth",
+ "dc-callsim",
+ "dc-clips",
+ "dc-detect",
+ "dc-gateway",
+ "dc-hotkey",
+ "dc-http",
+ "dc-intl",
+ "dc-markdown",
+ "dc-media",
+ "dc-overlay",
+ "dc-proto",
+ "dc-release",
+ "dc-rpc",
+ "dc-state",
+ "dc-themes",
+ "dc-tokens",
+ "dc-voice",
+ "dc-webauthn",
+ "dc-webhost",
+ "ed25519-dalek",
+ "embed-resource",
+ "flate2",
+ "futures-util",
+ "gpui",
+ "gpui_platform",
+ "iana-time-zone",
+ "icu_segmenter",
+ "image",
+ "ksni",
+ "log",
+ "md-5",
+ "openh264",
+ "percent-encoding",
+ "png 0.18.1",
+ "qrcode",
+ "rand 0.9.5",
+ "rasterlottie",
+ "raw-window-handle",
+ "realfft",
+ "regex",
+ "reqwest",
+ "resvg",
+ "serde",
+ "serde_json",
+ "sha2",
+ "spellbook",
+ "sys-locale",
+ "tiny-skia 0.12.0",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+ "tracing-subscriber",
+ "ttf-parser",
+ "tts",
+ "unicode-bidi",
+ "unicode-normalization",
+ "unicode-segmentation",
+ "ureq",
+ "url",
+ "uuid",
+ "windows 0.62.2",
+ "wuff",
+ "zbus",
+ "zeroize",
+ "zstd 0.13.4",
+ "zsync-rs",
+]
+
+[[package]]
 name = "pico-args"
 version = "0.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8491,6 +8492,29 @@ dependencies = [
  "pkcs8",
  "subtle",
  "zeroize",
+]
+
+[[package]]
+name = "security-framework"
+version = "3.7.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b7f4bc775c73d9a02cde8bf7b2ec4c9d12743edf609006c7facc23998404cd1d"
+dependencies = [
+ "bitflags 2.13.2",
+ "core-foundation 0.10.1",
+ "core-foundation-sys",
+ "libc",
+ "security-framework-sys",
+]
+
+[[package]]
+name = "security-framework-sys"
+version = "2.17.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6ce2691df843ecc5d231c0b14ece2acc3efb62c0a398c7e1d875f3983ce020e3"
+dependencies = [
+ "core-foundation-sys",
+ "libc",
 ]
 
 [[package]]
@@ -12029,6 +12053,7 @@ dependencies = [
  "rand 0.9.5",
  "serde_json",
  "sha2",
+ "tar",
  "tungstenite",
  "url",
  "windows-sys 0.61.2",

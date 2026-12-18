@@ -6,7 +6,7 @@ use super::super::tooltip::{Side, Tip};
 use super::super::{color, icon};
 use crate::plugins;
 use crate::plugins::voice_hold::{Click, Hold, Next, click};
-use dc_state::{Id, permissions};
+use dc_state::Id;
 use gpui::{
     AnyElement, Context, InteractiveElement, IntoElement, ParentElement,
     StatefulInteractiveElement, Styled, div, px,
@@ -27,14 +27,6 @@ fn on() -> bool {
 }
 
 impl Root {
-    fn may_move_here(&self, guild: Id, channel: Id) -> bool {
-        let found = self
-            .stores
-            .guild(guild)
-            .and_then(|known| known.channels.iter().find(|c| c.id == channel));
-        found.is_some_and(|c| self.my_permission(guild, Some(c), permissions::MOVE_MEMBERS))
-    }
-
     pub(in crate::ui) fn with_anti_move_row(
         &self,
         mut items: Vec<Entry>,
@@ -47,7 +39,7 @@ impl Root {
         let offered = self
             .call
             .as_ref()
-            .is_some_and(|call| call.guild != 0 && self.may_move_here(call.guild, call.channel));
+            .is_some_and(|call| call.guild != 0);
         if holding || offered {
             items.push(Entry::Row(
                 Row::new(Act::PluginAntiMove, "Rester dans ce salon vocal").check(holding),
@@ -99,9 +91,8 @@ impl Root {
             .as_ref()
             .filter(|call| call.guild != 0)
             .map(|call| (call.guild, call.channel));
-        let may_move = call.is_some_and(|(guild, channel)| self.may_move_here(guild, channel));
         let holding = held().is_some();
-        let refusal = match click(holding, call.is_some(), may_move) {
+        let refusal = match click(holding, call.is_some()) {
             Click::Release => {
                 held().take();
                 None
@@ -112,9 +103,6 @@ impl Root {
                 None
             }
             Click::NotInVoice => Some("Rejoins d'abord un salon vocal d'un serveur."),
-            Click::NotAllowed => {
-                Some("AntiMoveDeco : ici, il te faut la permission « Déplacer des membres ».")
-            }
         };
         if let Some(why) = refusal {
             self.put_app_toast(why.to_owned(), false, cx);
@@ -162,9 +150,7 @@ impl Root {
             Next::Release => *slot = None,
             Next::Rejoin => {
                 drop(slot);
-                if self.may_move_here(guild, channel) {
-                    self.join_voice(guild, channel, cx);
-                }
+                self.join_voice(guild, channel, cx);
             }
         }
     }

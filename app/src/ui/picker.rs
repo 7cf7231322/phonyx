@@ -427,6 +427,8 @@ pub(crate) struct Picker {
     list: ListState,
     collapsed: HashSet<String>,
     hovered: Option<Item>,
+    /// Last emoji clicked while DoubleEmoji keeps the picker open.
+    double_emoji_selected: Option<Item>,
     /// Super Reactions on: reactions go out as bursts (`type=1`).
     burst: bool,
     /// `2026-09-default-emojis`: showing the `"Nitro Emoji Packs"` catalog inside the picker (`eo`).
@@ -1104,6 +1106,7 @@ impl Root {
             list,
             collapsed,
             hovered,
+            double_emoji_selected: None,
             burst,
             show_emoji_packs: false,
             expanded_pack_ids: HashSet::new(),
@@ -1260,8 +1263,10 @@ impl Root {
         }
     }
 
-    /// A click on an emoji: into the composer, or onto the message. Shift keeps the picker open.
+    /// A click on an emoji: into the composer, or onto the message. Shift or DoubleEmoji keeps the picker open.
     fn choose_emoji(&mut self, item: Item, keep_open: bool, cx: &mut Context<Self>) {
+        let double_emoji = crate::plugins::on("DoubleEmoji");
+        let keep_open = keep_open || double_emoji;
         let Some((target, burst)) = self
             .picker
             .as_ref()
@@ -1456,6 +1461,9 @@ impl Root {
                 );
             }
         }
+        if double_emoji && let Some(picker) = self.picker.as_mut() {
+            picker.double_emoji_selected = Some(item);
+        }
         if !keep_open {
             self.picker = None;
         }
@@ -1610,6 +1618,8 @@ impl Root {
                     .items_start()
                     .children(items[start..end].iter().enumerate().map(|(offset, item)| {
                         let selected = picker.hovered.as_ref() == Some(item);
+                        let double_emoji_selected = crate::plugins::on("DoubleEmoji")
+                            && picker.double_emoji_selected.as_ref() == Some(item);
                         let picture = self.images.get(&item.image_key(self.skin_tone())).cloned();
                         let hovered_item = item.clone();
                         let chosen = item.clone();
@@ -1636,6 +1646,9 @@ impl Root {
                             .size(px(CELL))
                             .p(px(4.))
                             .rounded(px(4.))
+                            .when(double_emoji_selected, |this| {
+                                this.border_1().border_color(gpui::rgb(0x5865f2))
+                            })
                             .cursor_pointer()
                             .when(selected, |this| {
                                 this.bg(color("--interactive-background-selected"))

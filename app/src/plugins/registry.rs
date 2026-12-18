@@ -1468,6 +1468,56 @@ const QUESTIFY_AUTOCOMPLETE_TYPE_DEFAULTS: &[&[(&str, Lit)]] = &[
 
 pub(crate) const DEFS: &[Def] = &[
     Def {
+        id: "Abbreviation",
+        name: "Abbreviation",
+        description: "Replaces saved abbreviations before sending a message.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/abreviation/index.tsx",
+        authors: &["Nightcord"],
+        default_on: false,
+        settings: &[
+            Setting {
+                key: "matchMode",
+                label: "Match mode",
+                description: "Replace the whole message or each matching word.",
+                kind: Kind::Select {
+                    options: &[("Every word", Lit::Str("word")), ("Whole message", Lit::Str("exact"))],
+                    default: 0,
+                },
+            },
+            Setting {
+                key: "caseSensitive",
+                label: "Case sensitive",
+                description: "Match abbreviation case exactly.",
+                kind: Kind::Switch { default: false },
+            },
+            Setting {
+                key: "abbreviations",
+                label: "Abbreviations",
+                description: "Abbreviation and replacement phrase pairs.",
+                kind: Kind::List {
+                    fields: &[
+                        ListField {
+                            key: "abbrev",
+                            label: "Abbreviation",
+                            description: "Text to replace",
+                            kind: ListFieldKind::Text { default: "", max_len: 100, placeholder: "mdr" },
+                        },
+                        ListField {
+                            key: "phrase",
+                            label: "Phrase",
+                            description: "Replacement text",
+                            kind: ListFieldKind::Text { default: "", max_len: 1000, placeholder: "mort de rire" },
+                        },
+                    ],
+                    defaults: &[],
+                    trailing_empty: true,
+                    object_key: None,
+                },
+            },
+        ],
+    },
+    Def {
         id: "AccountPanelServerProfile",
         name: "AccountPanelServerProfile",
         description: "Right click your account panel in the bottom left to view your profile in the current server",
@@ -1760,7 +1810,7 @@ pub(crate) const DEFS: &[Def] = &[
     Def {
         id: "AntiMoveDeco",
         name: "AntiMoveDeco",
-        description: "Un bouton à côté du micro qui te garde dans ton salon vocal si l'on te déplace ou te déconnecte. Il ne s'active que là où tu as la permission « Déplacer des membres ».",
+        description: "Un bouton à côté du micro qui tente de te ramener dans ton salon vocal si l'on te déplace ou te déconnecte.",
         origin: Origin::Nightcord,
         source: "src/nightcordplugins/antiMoveDeco/index.tsx",
         authors: &["Nightcord contributors"],
@@ -3552,6 +3602,16 @@ pub(crate) const DEFS: &[Def] = &[
         settings: &[],
     },
     Def {
+        id: "ClearDMs",
+        name: "ClearDMs",
+        description: "Ferme tous les DM individuels de la liste après confirmation. Les messages ne sont pas supprimés.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/ClearDMs/index.tsx",
+        authors: &["Nightcord contributors"],
+        default_on: false,
+        settings: &[],
+    },
+    Def {
         id: "ClearURLs",
         name: "ClearURLs",
         description: "Removes tracking parameters from links in the messages you send and edit.",
@@ -4648,6 +4708,16 @@ pub(crate) const DEFS: &[Def] = &[
         source: "src/plugins/dontRoundMyTimestamps/index.ts",
         authors: &["Lexi"],
         default_on: false,
+        settings: &[],
+    },
+    Def {
+        id: "DoubleEmoji",
+        name: "DoubleEmoji",
+        description: "Keeps the emoji picker open after selecting an emoji and outlines the last selection.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/doubleEmoji/index.tsx",
+        authors: &["Nightcord"],
+        default_on: true,
         settings: &[],
     },
     Def {
@@ -11823,6 +11893,16 @@ pub(crate) const DEFS: &[Def] = &[
         origin: Origin::Equicord,
         source: "src/equicordplugins/showMessageEmbeds/index.tsx",
         authors: &["Suffocate"],
+        default_on: false,
+        settings: &[],
+    },
+    Def {
+        id: "ShowID",
+        name: "ShowID",
+        description: "Shows the user ID on profiles with a click to copy it.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/showID/index.tsx",
+        authors: &["Nightcord"],
         default_on: false,
         settings: &[],
     },

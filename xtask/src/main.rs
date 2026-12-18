@@ -7,6 +7,7 @@ mod gaps;
 mod headless;
 mod layout;
 mod legacy_v0_3_0;
+mod native_dev;
 mod package;
 mod package_linux;
 mod package_macos;
@@ -39,6 +40,8 @@ fn main() -> Result<()> {
         ["audit"] => audit::run(&repo_root(), false),
         ["audit", "--update-ledger"] => audit::run(&repo_root(), true),
         ["gaps"] => gaps::run(&repo_root()),
+        ["native-modules", "export", path] => native_dev::export(&repo_root(), path),
+        ["native-modules", "companion"] => native_dev::companion(&repo_root()),
         ["report"] => report::run(&repo_root()),
         ["parity", rest @ ..] => parity::run(&repo_root(), rest),
         ["parity-map", rest @ ..] => parity_map::run(&repo_root(), rest),

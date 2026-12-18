@@ -1,7 +1,5 @@
 //! AntiMoveDeco, after Nightcord `src/nightcordplugins/antiMoveDeco` (GPL-3.0-or-later): stays in the voice channel
-//! you chose when someone moves or disconnects you, from a button in the user panel. Unlike the original, only where
-//! you may move members yourself:
-//! it is no way round a server's moderators.
+//! you chose when someone moves or disconnects you, from a button in the user panel.
 
 /// The most rejoins in one go, so two people cannot fight over it for ever.
 const LIMIT: u8 = 5;
@@ -21,16 +19,13 @@ pub(crate) enum Click {
     Hold,
     /// Say there is no server voice channel to stay in.
     NotInVoice,
-    /// Say you may not move members there.
-    NotAllowed,
 }
 
-pub(crate) fn click(holding: bool, in_voice: bool, may_move: bool) -> Click {
-    match (holding, in_voice, may_move) {
-        (true, _, _) => Click::Release,
-        (false, false, _) => Click::NotInVoice,
-        (false, true, false) => Click::NotAllowed,
-        (false, true, true) => Click::Hold,
+pub(crate) fn click(holding: bool, in_voice: bool) -> Click {
+    match (holding, in_voice) {
+        (true, _) => Click::Release,
+        (false, false) => Click::NotInVoice,
+        (false, true) => Click::Hold,
     }
 }
 
@@ -76,16 +71,15 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_button_holds_only_where_you_may_move_members() {
-        assert_eq!(click(false, true, true), Click::Hold);
-        assert_eq!(click(false, true, false), Click::NotAllowed);
-        assert_eq!(click(false, false, false), Click::NotInVoice);
+    fn the_button_holds_in_any_server_voice_channel() {
+        assert_eq!(click(false, true), Click::Hold);
+        assert_eq!(click(false, false), Click::NotInVoice);
     }
 
     #[test]
     fn the_button_always_lets_go() {
-        assert_eq!(click(true, true, false), Click::Release);
-        assert_eq!(click(true, false, false), Click::Release);
+        assert_eq!(click(true, true), Click::Release);
+        assert_eq!(click(true, false), Click::Release);
     }
 
     #[test]
