@@ -9274,6 +9274,11 @@ impl Root {
     }
 
     fn titlebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let hide_native_buttons = !plugins::bypassed() && plugins::on("HideNativeButtons");
+        let hide_inbox = hide_native_buttons
+            && plugins::with(|state| {
+                state.value("HideNativeButtons", "hideInbox") == serde_json::Value::Bool(true)
+            });
         let title = match (self.current_guild(), self.channel) {
             _ if self.in_favorites() => dc_intl::tr("Favorites").to_owned(),
             // The title bar of /message-requests carries no title (golden message-requests/requests-empty), with a
@@ -9445,8 +9450,15 @@ impl Root {
                     )
                     // Not in the pinned client: MessageLoggerEnhanced's Open Logs
                     // (`plugin_hooks/message_logger_enhanced.rs`).
-                    .children(self.message_logger_enhanced_button(cx))
+                    .children(if hide_native_buttons {
+                        None
+                    } else {
+                        self.message_logger_enhanced_button(cx)
+                    })
                     .child({
+                        if hide_inbox {
+                            div().into_any_element()
+                        } else {
                         let inbox_open = self.inbox.is_some();
                         let overdue = self.has_overdue_reminder();
                         let inbox = self
@@ -9492,8 +9504,12 @@ impl Root {
                             .mr(px(12.))
                             .into_any_element()
                         }
+                        }
                     })
                     .child({
+                        if hide_native_buttons {
+                            div().into_any_element()
+                        } else {
                         // `ar` in module 596339: an anchor to the Help Center (`tP.C`, https:// + support host).
                         let help = self
                             .title_stop(bar_button("help", "help", false), "help", 6., cx)
@@ -9517,7 +9533,8 @@ impl Root {
                             12.
                         } else {
                             16.
-                        }))
+                        })).into_any_element()
+                        }
                     })
                     .children(update_button)
                     .child(

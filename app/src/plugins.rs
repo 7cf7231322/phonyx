@@ -461,7 +461,7 @@ pub(crate) fn outgoing_send(content: &str, channel: Option<dc_state::Id>) -> Str
     let mut content = outgoing(content);
     if !bypassed() && on("Abbreviation") {
         let (entries, exact, case_sensitive) = with(|state| {
-            let entries = state.value("Abbreviation", "abbreviations")
+            let entries: Vec<(String, String)> = state.value("Abbreviation", "abbreviations")
                 .as_array()
                 .into_iter()
                 .flatten()

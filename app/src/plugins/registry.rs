@@ -6587,6 +6587,21 @@ pub(crate) const DEFS: &[Def] = &[
         }],
     },
     Def {
+        id: "HideNativeButtons",
+        name: "HideNativeButtons",
+        description: "Masque les boutons Aide et Open Logs de la barre supérieure. Peut aussi masquer la boîte de réception.",
+        origin: Origin::Nightcord,
+        source: "src/plugins/_core/hideNativeButtons.ts",
+        authors: &["Nightcord contributors"],
+        default_on: true,
+        settings: &[Setting {
+            key: "hideInbox",
+            label: "Masquer la boîte de réception",
+            description: "Masque le bouton Inbox de la barre supérieure.",
+            kind: Kind::Switch { default: false },
+        }],
+    },
+    Def {
         id: "HideServers",
         name: "HideServers",
         description: "Allows you to hide servers from the guild list and quick switcher by right clicking them",
