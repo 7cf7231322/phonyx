@@ -9274,9 +9274,9 @@ impl Root {
     }
 
     fn titlebar(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let hide_native_buttons = !plugins::bypassed() && plugins::on("HideNativeButtons");
+        let hide_native_buttons = !crate::plugins::bypassed() && crate::plugins::on("HideNativeButtons");
         let hide_inbox = hide_native_buttons
-            && plugins::with(|state| {
+            && crate::plugins::with(|state| {
                 state.value("HideNativeButtons", "hideInbox") == serde_json::Value::Bool(true)
             });
         let title = match (self.current_guild(), self.channel) {
@@ -9348,11 +9348,17 @@ impl Root {
                         // `title_LnjVAX`: `display: inline-flex; gap: 8px; max-width: 50vw`, the title in a
                         // `lineClamp: 1` text (`lineClamp1_MMUIw6`: one line, an ellipsis).
                         div()
+                            .id("titlebar-center")
                             .flex()
                             .items_center()
                             .gap(px(8.))
                             .min_w(px(0.))
                             .max_w(gpui::relative(0.5))
+                            .when(!crate::plugins::bypassed() && crate::plugins::on("TitlebarLink"), |title| {
+                                title.occlude().cursor_pointer().on_click(|_, _, cx| {
+                                    cx.open_url("https://nightcord.online");
+                                })
+                            })
                             .child(if let Some(guild_icon) = guild_icon {
                                 guild_icon
                             } else if in_dm {

@@ -28,6 +28,7 @@ mod typing_friends;
 mod alt_krisp_switch;
 pub(in crate::ui) use alt_krisp_switch::noise_popout_off;
 pub(in crate::ui) mod always_animate;
+pub(in crate::ui) mod impersonate;
 pub(in crate::ui) mod animalese;
 pub(in crate::ui) mod at_someone;
 mod auto_dnd_while_playing;

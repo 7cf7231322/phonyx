@@ -6937,6 +6937,16 @@ pub(crate) const DEFS: &[Def] = &[
         ],
     },
     Def {
+        id: "Impersonate",
+        name: "Impersonate",
+        description: "Simule localement un message texte envoyé par un utilisateur choisi. Visible seulement sur ton client.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/impersonate/index.ts (v1.18.4)",
+        authors: &["Nightcord contributors"],
+        default_on: true,
+        settings: &[],
+    },
+    Def {
         id: "InRole",
         name: "InRole",
         description: "Know who is in a role with the role context menu or /inrole command (read plugin info!)",
@@ -13286,6 +13296,16 @@ pub(crate) const DEFS: &[Def] = &[
                 max_len: 120,
             },
         }],
+    },
+    Def {
+        id: "TitlebarLink",
+        name: "TitlebarLink",
+        description: "Un clic sur le titre central ouvre le site Nightcord.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/titlebarLink/index.tsx (v1.18.4)",
+        authors: &["Nightcord contributors"],
+        default_on: true,
+        settings: &[],
     },
     Def {
         id: "ToastNotifications",

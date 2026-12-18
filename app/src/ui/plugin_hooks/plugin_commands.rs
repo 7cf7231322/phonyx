@@ -48,6 +48,7 @@ enum Does {
     /// SaveFavoriteGIFs' `/savegifs` and `/saveworkinggifs`.
     SaveGifs,
     SaveWorkingGifs,
+    Impersonate,
 }
 
 struct Command {
@@ -58,6 +59,12 @@ struct Command {
 }
 
 const COMMANDS: &[Command] = &[
+    Command {
+        plugin: "Impersonate",
+        name: "impersonate",
+        description: "Show a local message as another user, visible only to you",
+        does: Does::Impersonate,
+    },
     Command {
         plugin: "SpotifyShareCommands",
         name: "track",
@@ -289,6 +296,12 @@ impl Root {
                         true,
                     )],
                     Does::PetPet => super::petpet::command_options(),
+                    Does::Impersonate => vec![
+                        super::super::slash::Opt::new("user", super::super::slash::USER, "User to display as the author", true),
+                        super::super::slash::Opt::new("message", super::super::slash::STRING, "Local message text", true),
+                        super::super::slash::Opt::new("channel", super::super::slash::CHANNEL, "Channel for the local message", false),
+                        super::super::slash::Opt::new("delay", super::super::slash::INTEGER, "Delay in seconds (0-60)", false),
+                    ],
                     _ => Vec::new(),
                 };
                 built_in(
@@ -341,6 +354,7 @@ impl Root {
             return;
         }
         match command.does {
+            Does::Impersonate => self.impersonate_run(filled, channel, cx),
             Does::Track | Does::Album | Does::Artist => {
                 let Some(player) = self.stores.spotify.player().cloned() else {
                     self.clyde_says(channel, "You're not listening to any music.", "Clyde");
