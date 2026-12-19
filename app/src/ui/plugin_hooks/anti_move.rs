@@ -78,7 +78,6 @@ impl Root {
         Some(
             div()
                 .id("anti-move-wrap")
-                .ml(px(8.))
                 .flex_none()
                 .child(self.with_tip("anti-move", Tip::text(tip, Side::Top), button, cx))
                 .into_any_element(),

@@ -11596,15 +11596,15 @@ impl Root {
         let random_voice_btn = self.random_voice_button(cx);
         let anti_move_btn = self.anti_move_button(cx);
         let user_area_dock = !crate::plugins::bypassed() && crate::plugins::on("UserAreaTweaks");
-        let extra = if game_toggle.is_some() { 40. } else { 0. }
-            + if random_voice_btn.is_some() { 40. } else { 0. }
-            + if anti_move_btn.is_some() { 40. } else { 0. };
         let mut plugin_buttons = Vec::new();
         plugin_buttons.extend(random_voice_btn);
         plugin_buttons.extend(self.mic_loopback_panel_button(cx));
         plugin_buttons.extend(game_toggle);
         plugin_buttons.extend(anti_move_btn);
         let has_plugin_buttons = !plugin_buttons.is_empty();
+        // Each button is a bare 32px square: inline, the first sits 12 from the name tag and the rest 8 apart, and
+        // the mic pair's own margin drops from 12 to 8, so every button costs the name tag's hover box exactly 40.
+        let extra = 40. * plugin_buttons.len() as f32;
         let (dock, inline_buttons) = if user_area_dock && has_plugin_buttons {
             (
                 Some(
@@ -11625,7 +11625,18 @@ impl Root {
                 Vec::new(),
             )
         } else {
-            (None, plugin_buttons)
+            let spaced: Vec<AnyElement> = plugin_buttons
+                .into_iter()
+                .enumerate()
+                .map(|(index, button)| {
+                    div()
+                        .flex_none()
+                        .ml(px(if index == 0 { 12. } else { 8. }))
+                        .child(button)
+                        .into_any_element()
+                })
+                .collect();
+            (None, spaced)
         };
         let inline_extra = if dock.is_some() { 0. } else { extra };
         let account_hovered =
@@ -11882,11 +11893,7 @@ impl Root {
                                 self.with_tip(
                                     "mic",
                                     Tip::text(
-                                        dc_intl::tr(if mic_muted {
-                                            dc_intl::tr("Unmute")
-                                        } else {
-                                            dc_intl::tr("Mute")
-                                        }),
+                                        dc_intl::tr(if mic_muted { "Unmute" } else { "Mute" }),
                                         Side::Top,
                                     ),
                                     toggle(

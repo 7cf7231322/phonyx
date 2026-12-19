@@ -90,7 +90,6 @@ impl Root {
         Some(
             div()
                 .id("game-activity-toggle-wrap")
-                .ml(px(12.))
                 .flex_none()
                 .child(self.with_tip(
                     "game-activity-toggle",
