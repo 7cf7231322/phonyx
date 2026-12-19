@@ -413,6 +413,7 @@ pub(crate) fn tags_for(id: &str) -> &'static [PluginTag] {
         "UrlHighlighter" => &[Appearance, Customisation],
         "UserMessagesPronouns" => &[Chat, Appearance],
         "UserPFP" => &[Appearance, Customisation, Servers],
+        "UserAreaTweaks" => &[Appearance, Utility],
         "UserVoiceShow" => &[Voice, Appearance, Friends],
         "VCPanelSettings" => &[Utility, Voice],
         "ValidReply" => &[Chat, Utility],

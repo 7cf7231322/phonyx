@@ -13928,6 +13928,16 @@ pub(crate) const DEFS: &[Def] = &[
         ],
     },
     Def {
+        id: "UserAreaTweaks",
+        name: "UserAreaTweaks",
+        description: "Place les boutons des plugins dans un dock au-dessus du panneau du compte.",
+        origin: Origin::Nightcord,
+        source: "src/nightcordplugins/userAreaTweaks/index.tsx",
+        authors: &["Nightcord contributors"],
+        default_on: true,
+        settings: &[],
+    },
+    Def {
         id: "UserVoiceShow",
         name: "UserVoiceShow",
         description: "Shows an indicator when a user is in a Voice Channel",

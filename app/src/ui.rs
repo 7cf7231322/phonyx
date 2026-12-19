@@ -11595,9 +11595,39 @@ impl Root {
         let game_toggle = self.game_activity_toggle(cx);
         let random_voice_btn = self.random_voice_button(cx);
         let anti_move_btn = self.anti_move_button(cx);
+        let user_area_dock = !crate::plugins::bypassed() && crate::plugins::on("UserAreaTweaks");
         let extra = if game_toggle.is_some() { 40. } else { 0. }
             + if random_voice_btn.is_some() { 40. } else { 0. }
             + if anti_move_btn.is_some() { 40. } else { 0. };
+        let mut plugin_buttons = Vec::new();
+        plugin_buttons.extend(random_voice_btn);
+        plugin_buttons.extend(self.mic_loopback_panel_button(cx));
+        plugin_buttons.extend(game_toggle);
+        plugin_buttons.extend(anti_move_btn);
+        let has_plugin_buttons = !plugin_buttons.is_empty();
+        let (dock, inline_buttons) = if user_area_dock && has_plugin_buttons {
+            (
+                Some(
+                    div()
+                        .id("user-area-plugin-dock")
+                        .mx(px(8.))
+                        .my(px(6.))
+                        .p(px(4.))
+                        .rounded(px(12.))
+                        .bg(color("--background-base-lower"))
+                        .border_1()
+                        .border_color(color("--background-mod-strong"))
+                        .flex()
+                        .items_center()
+                        .gap(px(4.))
+                        .children(plugin_buttons),
+                ),
+                Vec::new(),
+            )
+        } else {
+            (None, plugin_buttons)
+        };
+        let inline_extra = if dock.is_some() { 0. } else { extra };
         let account_hovered =
             self.account_panel_hovered || motion::hovered(motion::key("panel-who-roll"));
         let account_hover_bg = if has_panel_nameplate {
@@ -11627,7 +11657,7 @@ impl Root {
                     .id("panel-who-hover")
                     .absolute()
                     .left(px(7.))
-                    .right(px(166. + extra))
+                    .right(px(166. + inline_extra))
                     .top(px(6.))
                     .h(px(42.))
                     .rounded(px(4.))
@@ -11827,15 +11857,12 @@ impl Root {
                             )
                     }),
             )
-            .children(random_voice_btn)
-            .children(self.mic_loopback_panel_button(cx))
-            .children(game_toggle)
-            .children(anti_move_btn)
+            .children(inline_buttons)
             .child(
                 div()
                     .id("mic-pair")
                     .group("mic-pair")
-                    .ml(px(if extra > 0. { 8. } else { 12. }))
+                    .ml(px(if inline_extra > 0. { 8. } else { 12. }))
                     .flex_none()
                     .flex()
                     .items_center()
@@ -12022,6 +12049,7 @@ impl Root {
             .children(listen_along_bar)
             .children(music_panels)
             .children(voice_panel)
+            .children(dock)
             .child(row)
     }
 
