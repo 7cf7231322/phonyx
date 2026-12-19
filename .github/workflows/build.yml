@@ -189,6 +189,8 @@ jobs:
       - name: Package (tarball, AppImage, Arch)
         env:
           CARGO_TARGET_DIR: target-final
+          # The runner's rootless podman cannot chmod sharun's extracted stubs.
+          PHONYX_APPIMAGE_CONTAINER: docker
           PHONYX_RELEASE_SEED: ${{ secrets.PHONYX_RELEASE_SEED }}
         run: |
           set -e
